@@ -3,8 +3,12 @@ import streamlit as st
 import pandas as pd
 import sqlite3
 import plotly.express as px
+import json
+import tempfile
+import os
 from datetime import date
 from google import genai
+from google.genai import types
 
 # -----------------------------
 # PAGE SETTINGS
@@ -16,29 +20,24 @@ st.set_page_config(
 )
 
 PASTEL_COLORS = [
-    "#A8C3A0",
-    "#E8AEB7",
-    "#B9AEDC",
-    "#F4C6A6",
-    "#F2D98D",
-    "#B5D8C0",
+    "#A8C3A0", "#E8AEB7", "#B9AEDC",
+    "#F4C6A6", "#F2D98D", "#B5D8C0",
     "#D9B8A7"
 ]
 
+CURRENCIES = ["SAR", "PKR", "USD", "AED", "EUR", "GBP"]
+DB_NAME = "spendsense.db"
+MODEL_NAME = "gemini-3.8-flash"
+
 st.title("💰 SpendSense AI")
 st.caption("Your smart household expense tracker")
-
-DB_NAME = "spendsense.db"
-
 
 # -----------------------------
 # DATABASE
 # -----------------------------
 def create_database():
     conn = sqlite3.connect(DB_NAME)
-    cursor = conn.cursor()
-
-    cursor.execute("""
+    conn.execute("""
         CREATE TABLE IF NOT EXISTS expenses (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             item TEXT,
@@ -48,33 +47,27 @@ def create_database():
             expense_date TEXT
         )
     """)
-
     conn.commit()
     conn.close()
 
 
 def add_expense(item, amount, currency, category, expense_date):
     conn = sqlite3.connect(DB_NAME)
-    cursor = conn.cursor()
-
-    cursor.execute("""
+    conn.execute("""
         INSERT INTO expenses
         (item, amount, currency, category, expense_date)
         VALUES (?, ?, ?, ?, ?)
     """, (item, amount, currency, category, str(expense_date)))
-
     conn.commit()
     conn.close()
 
 
 def get_expenses():
     conn = sqlite3.connect(DB_NAME)
-
     df = pd.read_sql_query(
         "SELECT * FROM expenses ORDER BY expense_date DESC, id DESC",
         conn
     )
-
     conn.close()
     return df
 
@@ -83,7 +76,117 @@ create_database()
 
 
 # -----------------------------
-# ADD EXPENSE
+# GEMINI RECEIPT READER
+# -----------------------------
+def read_receipt(uploaded_file):
+
+    client = genai.Client(
+        api_key=st.secrets["GEMINI_API_KEY"]
+    )
+
+    prompt = """
+    Read this grocery receipt carefully.
+    It may be written in Arabic, English, or both.
+
+    Extract:
+    - Store name
+    - Receipt date
+    - Currency
+    - Every purchased product and its individual final price.
+
+    Do not include subtotal, tax, discounts, payment amounts,
+    or grand total as separate products.
+
+    Do not invent missing information.
+    If a product name or price cannot be read, make your best
+    careful attempt and flag uncertainty in its item name.
+
+    Return ONLY valid JSON in this structure:
+
+    {
+      "store_name": "Store name or Unknown",
+      "receipt_date": "YYYY-MM-DD or empty string",
+      "currency": "SAR, PKR, USD, AED, EUR, GBP or UNKNOWN",
+      "items": [
+        {
+          "item": "Product name",
+          "amount": 0.00
+        }
+      ]
+    }
+
+    Amounts must be numbers, not strings.
+    Do not include the receipt grand total as an item.
+    """
+
+    file_bytes = uploaded_file.getvalue()
+    mime_type = uploaded_file.type
+
+    if mime_type == "application/pdf":
+
+        # Upload PDF temporarily to Gemini
+        temp_path = None
+        remote_file = None
+
+        try:
+            with tempfile.NamedTemporaryFile(
+                suffix=".pdf",
+                delete=False
+            ) as temp:
+                temp.write(file_bytes)
+                temp_path = temp.name
+
+            remote_file = client.files.upload(file=temp_path)
+
+            response = client.models.generate_content(
+                model=MODEL_NAME,
+                contents=[prompt, remote_file],
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.1
+                )
+            )
+
+        finally:
+            if temp_path and os.path.exists(temp_path):
+                os.remove(temp_path)
+
+            if remote_file is not None:
+                try:
+                    client.files.delete(name=remote_file.name)
+                except Exception:
+                    pass
+
+    else:
+
+        # Send image directly to Gemini
+        image_part = types.Part.from_bytes(
+            data=file_bytes,
+            mime_type=mime_type
+        )
+
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=[prompt, image_part],
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0.1
+            )
+        )
+
+    if not response.text:
+        raise ValueError("Gemini returned an empty response.")
+
+    result = json.loads(response.text)
+
+    if not isinstance(result.get("items"), list):
+        raise ValueError("No valid item list was returned.")
+
+    return result
+
+
+# -----------------------------
+# MANUAL EXPENSE ENTRY
 # -----------------------------
 st.header("➕ Add a New Expense")
 
@@ -94,30 +197,17 @@ with st.form("expense_form", clear_on_submit=True):
     col1, col2 = st.columns(2)
 
     with col1:
-        amount = st.number_input(
-            "Amount",
-            min_value=0.01,
-            step=1.0
-        )
-
-        currency = st.selectbox(
-            "Currency",
-            ["SAR", "PKR", "USD", "AED", "EUR", "GBP"]
-        )
+        amount = st.number_input("Amount", min_value=0.01, step=1.0)
+        currency = st.selectbox("Currency", CURRENCIES)
 
     with col2:
         category = st.selectbox(
             "Category",
             [
-                "Groceries",
-                "Household",
-                "Personal Care",
-                "Transport",
-                "Bills",
-                "Other"
+                "Groceries", "Household", "Personal Care",
+                "Transport", "Bills", "Other"
             ]
         )
-
         expense_date = st.date_input("Date", value=date.today())
 
     submitted = st.form_submit_button("Save Expense")
@@ -125,273 +215,430 @@ with st.form("expense_form", clear_on_submit=True):
     if submitted:
         if item.strip():
             add_expense(
-                item.strip(),
-                amount,
-                currency,
-                category,
-                expense_date
+                item.strip(), amount, currency,
+                category, expense_date
             )
-            st.success("Expense saved successfully! 🎉")
+            st.success("Expense saved successfully!")
             st.rerun()
         else:
             st.warning("Please enter an item name.")
 
 
 # -----------------------------
-# LOAD EXPENSES
+# AI RECEIPT SCANNER
 # -----------------------------
-df = get_expenses()
+st.divider()
+st.header("📸 AI Receipt Scanner")
 
+st.write(
+    "Upload a grocery receipt and let Gemini extract "
+    "the products and their prices."
+)
+
+uploaded_file = st.file_uploader(
+    "Choose a receipt",
+    type=["jpg", "jpeg", "png", "pdf"],
+    help="Upload a clear receipt photo or PDF."
+)
+
+if uploaded_file is not None:
+
+    st.caption(
+        f"Selected file: {uploaded_file.name}"
+    )
+
+    if uploaded_file.size > 15 * 1024 * 1024:
+        st.error("Please upload a file smaller than 15 MB.")
+
+    else:
+
+        if uploaded_file.type.startswith("image/"):
+            st.image(
+                uploaded_file,
+                caption="Receipt preview",
+                use_container_width=True
+            )
+
+        if st.button("✨ Scan Receipt with Gemini"):
+
+            try:
+                with st.spinner(
+                    "Gemini is reading your receipt..."
+                ):
+                    result = read_receipt(uploaded_file)
+
+                items = result.get("items", [])
+
+                cleaned_items = []
+
+                for entry in items:
+                    try:
+                        name = str(entry.get("item", "")).strip()
+                        price = float(entry.get("amount", 0))
+
+                        if name and price > 0:
+                            cleaned_items.append({
+                                "Item": name,
+                                "Amount": price,
+                                "Category": "Groceries"
+                            })
+
+                    except (ValueError, TypeError):
+                        continue
+
+                if not cleaned_items:
+                    st.warning(
+                        "Gemini could not find readable products. "
+                        "Try a clearer receipt."
+                    )
+
+                else:
+                    st.session_state["receipt_items"] = (
+                        pd.DataFrame(cleaned_items)
+                    )
+
+                    st.session_state["receipt_store"] = (
+                        result.get("store_name", "Unknown")
+                    )
+
+                    st.session_state["receipt_date"] = (
+                        result.get("receipt_date", "")
+                    )
+
+                    extracted_currency = str(
+                        result.get("currency", "SAR")
+                    ).upper()
+
+                    st.session_state["receipt_currency"] = (
+                        extracted_currency
+                        if extracted_currency in CURRENCIES
+                        else "SAR"
+                    )
+
+                    st.success(
+                        f"Found {len(cleaned_items)} products!"
+                    )
+
+            except Exception as error:
+                st.error("Receipt scanning failed.")
+                st.caption(str(error))
+
+
+# -----------------------------
+# REVIEW EXTRACTED ITEMS
+# -----------------------------
+if "receipt_items" in st.session_state:
+
+    st.divider()
+    st.subheader("📝 Review Your Receipt")
+
+    st.write(
+        "Check the extracted products and correct anything "
+        "that Gemini may have misread."
+    )
+
+    st.write(
+        f"**Store:** {st.session_state.get('receipt_store', 'Unknown')}"
+    )
+
+    default_date = date.today()
+
+    try:
+        parsed_date = pd.to_datetime(
+            st.session_state.get("receipt_date", ""),
+            errors="coerce"
+        )
+
+        if pd.notna(parsed_date):
+            default_date = parsed_date.date()
+
+    except Exception:
+        pass
+
+    receipt_date = st.date_input(
+        "Receipt date",
+        value=default_date,
+        key="review_receipt_date"
+    )
+
+    receipt_currency = st.selectbox(
+        "Receipt currency",
+        CURRENCIES,
+        index=CURRENCIES.index(
+            st.session_state.get("receipt_currency", "SAR")
+        ),
+        key="review_receipt_currency"
+    )
+
+    edited_items = st.data_editor(
+        st.session_state["receipt_items"],
+        num_rows="dynamic",
+        use_container_width=True,
+        key="receipt_editor",
+        column_config={
+            "Amount": st.column_config.NumberColumn(
+                "Amount",
+                min_value=0.01,
+                format="%.2f"
+            ),
+            "Category": st.column_config.SelectboxColumn(
+                "Category",
+                options=[
+                    "Groceries", "Household",
+                    "Personal Care", "Transport",
+                    "Bills", "Other"
+                ]
+            )
+        }
+    )
+
+    st.caption(
+        "Only press confirm after checking the product names "
+        "and prices."
+    )
+
+    if st.button("✅ Confirm & Save Expenses"):
+
+        saved_count = 0
+
+        for _, row in edited_items.iterrows():
+
+            name = str(row["Item"]).strip()
+
+            try:
+                price = float(row["Amount"])
+            except (ValueError, TypeError):
+                continue
+
+            if not name or price <= 0:
+                continue
+
+            add_expense(
+                name,
+                price,
+                receipt_currency,
+                str(row["Category"]),
+                receipt_date
+            )
+
+            saved_count += 1
+
+        if saved_count > 0:
+            del st.session_state["receipt_items"]
+
+            st.success(
+                f"Successfully saved {saved_count} expenses!"
+            )
+            st.rerun()
+
+        else:
+            st.warning("No valid expenses to save.")
+
+
+# -----------------------------
+# EXPENSE DASHBOARD
+# -----------------------------
 st.divider()
 st.header("📊 Expense Dashboard")
 
-if df.empty:
-    st.info("No expenses yet. Add your first expense above!")
-    st.stop()
-
-df["amount"] = pd.to_numeric(df["amount"], errors="coerce")
-df["expense_date"] = pd.to_datetime(
-    df["expense_date"],
-    errors="coerce"
-)
-
-df = df.dropna(subset=["amount", "expense_date"])
+df = get_expenses()
 
 if df.empty:
-    st.info("No valid expense records found.")
-    st.stop()
+    st.info("No expenses recorded yet.")
 
+else:
 
-# -----------------------------
-# TOTALS BY CURRENCY
-# -----------------------------
-st.subheader("💵 Total Spending")
-
-currencies = sorted(df["currency"].dropna().unique())
-metric_cols = st.columns(min(len(currencies), 3))
-
-for index, curr in enumerate(currencies):
-    total = df.loc[
-        df["currency"] == curr, "amount"
-    ].sum()
-
-    with metric_cols[index % len(metric_cols)]:
-        st.metric(
-            label=f"Total in {curr}",
-            value=f"{total:,.2f} {curr}"
-        )
-
-st.divider()
-
-
-# -----------------------------
-# SPENDING BY ITEM
-# -----------------------------
-st.subheader("🛒 Spending by Item")
-st.caption("See which products are costing you the most.")
-
-for curr in currencies:
-
-    currency_df = df[df["currency"] == curr]
-
-    item_totals = (
-        currency_df.groupby("item", as_index=False)["amount"]
-        .sum()
-        .sort_values("amount", ascending=True)
+    df["amount"] = pd.to_numeric(
+        df["amount"], errors="coerce"
     )
 
-    st.markdown(f"**{curr}**")
-
-    fig = px.bar(
-        item_totals,
-        x="amount",
-        y="item",
-        orientation="h",
-        text="amount",
-        color="item",
-        color_discrete_sequence=PASTEL_COLORS,
-        title=f"Items purchased in {curr}"
+    df["expense_date"] = pd.to_datetime(
+        df["expense_date"], errors="coerce"
     )
 
-    fig.update_traces(
-        texttemplate="%{text:,.2f}",
-        textposition="outside"
+    df = df.dropna(
+        subset=["amount", "expense_date"]
     )
 
-    fig.update_layout(
-        xaxis_title=f"Amount ({curr})",
-        yaxis_title="Item",
-        showlegend=False,
-        height=max(300, len(item_totals) * 45),
-        margin=dict(l=20, r=50, t=50, b=30),
-        plot_bgcolor="white",
-        paper_bgcolor="white"
-    )
+    if not df.empty:
 
-    st.plotly_chart(fig, use_container_width=True)
-
-st.divider()
-
-
-# -----------------------------
-# CATEGORY BREAKDOWN
-# -----------------------------
-st.subheader("📂 Category Breakdown")
-
-for curr in currencies:
-
-    currency_df = df[df["currency"] == curr]
-
-    category_totals = (
-        currency_df.groupby("category", as_index=False)["amount"]
-        .sum()
-    )
-
-    st.markdown(f"**{curr}**")
-
-    if len(category_totals) > 1:
-
-        fig = px.pie(
-            category_totals,
-            names="category",
-            values="amount",
-            hole=0.55,
-            color_discrete_sequence=PASTEL_COLORS,
-            title=f"Category Breakdown - {curr}"
+        currencies = sorted(
+            df["currency"].dropna().unique()
         )
 
-        fig.update_traces(
-            textposition="inside",
-            textinfo="label+percent"
+        # TOTALS
+        st.subheader("💵 Total Spending")
+
+        metric_cols = st.columns(
+            min(len(currencies), 3)
         )
 
-        fig.update_layout(paper_bgcolor="white")
+        for index, curr in enumerate(currencies):
 
-        st.plotly_chart(fig, use_container_width=True)
+            total = df.loc[
+                df["currency"] == curr, "amount"
+            ].sum()
 
-    else:
-        only_category = category_totals.iloc[0]["category"]
+            with metric_cols[index % len(metric_cols)]:
+                st.metric(
+                    f"Total in {curr}",
+                    f"{total:,.2f} {curr}"
+                )
 
-        st.info(
-            f"All spending in {curr} is currently under "
-            f"{only_category}. Add expenses in other categories "
-            "to see a category breakdown."
+        st.divider()
+
+        # ITEM CHART
+        st.subheader("🛒 Spending by Item")
+
+        for curr in currencies:
+
+            currency_df = df[
+                df["currency"] == curr
+            ]
+
+            item_totals = (
+                currency_df.groupby(
+                    "item", as_index=False
+                )["amount"]
+                .sum()
+                .sort_values("amount")
+            )
+
+            fig = px.bar(
+                item_totals,
+                x="amount",
+                y="item",
+                orientation="h",
+                text="amount",
+                color="item",
+                color_discrete_sequence=PASTEL_COLORS,
+                title=f"Items purchased in {curr}"
+            )
+
+            fig.update_traces(
+                texttemplate="%{text:,.2f}",
+                textposition="outside"
+            )
+
+            fig.update_layout(
+                showlegend=False,
+                height=max(300, len(item_totals) * 45),
+                plot_bgcolor="white",
+                paper_bgcolor="white"
+            )
+
+            st.plotly_chart(
+                fig, use_container_width=True
+            )
+
+        st.divider()
+
+        # CATEGORY CHART
+        st.subheader("📂 Category Breakdown")
+
+        for curr in currencies:
+
+            category_totals = (
+                df[df["currency"] == curr]
+                .groupby("category", as_index=False)["amount"]
+                .sum()
+            )
+
+            if len(category_totals) > 1:
+
+                fig = px.pie(
+                    category_totals,
+                    names="category",
+                    values="amount",
+                    hole=0.55,
+                    color_discrete_sequence=PASTEL_COLORS
+                )
+
+                fig.update_traces(
+                    textposition="inside",
+                    textinfo="label+percent"
+                )
+
+                st.plotly_chart(
+                    fig, use_container_width=True
+                )
+
+            else:
+                st.info(
+                    f"All {curr} spending is currently "
+                    f"under {category_totals.iloc[0]['category']}."
+                )
+
+        st.divider()
+
+        # MONTHLY CHART
+        st.subheader("📅 Monthly Spending Trend")
+
+        df["month"] = (
+            df["expense_date"]
+            .dt.to_period("M")
+            .astype(str)
         )
 
-st.divider()
+        for curr in currencies:
 
+            monthly = (
+                df[df["currency"] == curr]
+                .groupby("month", as_index=False)["amount"]
+                .sum()
+                .sort_values("month")
+            )
 
-# -----------------------------
-# MONTHLY SPENDING TREND
-# -----------------------------
-st.subheader("📅 Monthly Spending Trend")
+            if len(monthly) >= 2:
 
-df["month"] = df["expense_date"].dt.to_period("M").astype(str)
+                fig = px.line(
+                    monthly,
+                    x="month",
+                    y="amount",
+                    markers=True
+                )
 
-for curr in currencies:
+                fig.update_traces(
+                    line=dict(color="#8EAD85", width=3),
+                    marker=dict(color="#E8AEB7", size=10)
+                )
 
-    currency_df = df[df["currency"] == curr]
+                st.plotly_chart(
+                    fig, use_container_width=True
+                )
 
-    monthly_totals = (
-        currency_df.groupby("month", as_index=False)["amount"]
-        .sum()
-        .sort_values("month")
-    )
+            else:
+                st.info(
+                    f"Monthly {curr} trend will appear "
+                    "after you record expenses in two or more months."
+                )
 
-    st.markdown(f"**{curr}**")
+        st.divider()
 
-    if len(monthly_totals) >= 2:
+        # HISTORY
+        st.subheader("📜 Transaction History")
 
-        fig = px.line(
-            monthly_totals,
-            x="month",
-            y="amount",
-            markers=True,
-            title=f"Monthly Spending - {curr}"
+        history = df.copy()
+
+        history["expense_date"] = (
+            history["expense_date"].dt.strftime("%d %b %Y")
         )
 
-        fig.update_traces(
-            line=dict(color="#8EAD85", width=3),
-            marker=dict(color="#E8AEB7", size=10)
+        history = history.rename(columns={
+            "item": "Item",
+            "amount": "Amount",
+            "currency": "Currency",
+            "category": "Category",
+            "expense_date": "Date"
+        })
+
+        st.dataframe(
+            history[
+                ["Date", "Item", "Amount", "Currency", "Category"]
+            ],
+            use_container_width=True,
+            hide_index=True
         )
-
-        fig.update_layout(
-            xaxis_title="Month",
-            yaxis_title=f"Amount ({curr})",
-            plot_bgcolor="white",
-            paper_bgcolor="white"
-        )
-
-        st.plotly_chart(fig, use_container_width=True)
-
-    else:
-        st.info(
-            "Your monthly trend will appear when you have "
-            "expenses recorded across at least two different months."
-        )
-
-st.divider()
-
-
-# -----------------------------
-# TRANSACTION HISTORY
-# -----------------------------
-st.subheader("📜 Transaction History")
-
-history = df.copy()
-
-history["expense_date"] = history["expense_date"].dt.strftime(
-    "%d %b %Y"
-)
-
-history = history.rename(columns={
-    "item": "Item",
-    "amount": "Amount",
-    "currency": "Currency",
-    "category": "Category",
-    "expense_date": "Date"
-})
-
-st.dataframe(
-    history[["Date", "Item", "Amount", "Currency", "Category"]],
-    use_container_width=True,
-    hide_index=True
-)
-
-st.divider()
-
-
-# -----------------------------
-# GEMINI AI CONNECTION TEST
-# -----------------------------
-st.header("🤖 Gemini AI Connection")
-st.caption("Let's check whether SpendSense can communicate with Gemini.")
-
-if st.button("Test Gemini Connection"):
-
-    try:
-        api_key = st.secrets["GEMINI_API_KEY"]
-
-        client = genai.Client(api_key=api_key)
-
-        response = client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents="Reply with exactly: SpendSense AI is connected!"
-        )
-
-        if response.text:
-            st.success("Gemini connected successfully! 🎉")
-            st.write(response.text)
-        else:
-            st.warning("Gemini responded, but returned no text.")
-
-    except Exception as error:
-        st.error("Gemini connection failed.")
-        st.caption(
-            "Please check your API key, model access, "
-            "package installation and Streamlit logs."
-        )
-        st.code(str(error))
 
 st.divider()
 st.caption("SpendSense AI | Household Expense Tracker 🌸")
