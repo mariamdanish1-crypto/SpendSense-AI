@@ -5,23 +5,30 @@ import sqlite3
 import plotly.express as px
 from datetime import date
 
-# -----------------------------
-# PAGE SETTINGS
-# -----------------------------
 st.set_page_config(
     page_title="SpendSense AI",
     page_icon="💰",
     layout="wide"
 )
 
+# PASTEL COLOUR PALETTE
+PASTEL_COLORS = [
+    "#A8C3A0",  # Sage
+    "#E8AEB7",  # Dusty pink
+    "#B9AEDC",  # Lavender
+    "#F4C6A6",  # Peach
+    "#F2D98D",  # Butter yellow
+    "#B5D8C0",  # Mint
+    "#D9B8A7"   # Soft beige
+]
+
 st.title("💰 SpendSense AI")
 st.caption("Your smart household expense tracker")
 
-# -----------------------------
-# DATABASE
-# -----------------------------
 DB_NAME = "spendsense.db"
 
+
+# DATABASE
 def create_database():
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
@@ -69,9 +76,8 @@ def get_expenses():
 
 create_database()
 
-# -----------------------------
+
 # ADD EXPENSE
-# -----------------------------
 st.header("➕ Add a New Expense")
 
 with st.form("expense_form", clear_on_submit=True):
@@ -105,10 +111,7 @@ with st.form("expense_form", clear_on_submit=True):
             ]
         )
 
-        expense_date = st.date_input(
-            "Date",
-            value=date.today()
-        )
+        expense_date = st.date_input("Date", value=date.today())
 
     submitted = st.form_submit_button("Save Expense")
 
@@ -126,13 +129,11 @@ with st.form("expense_form", clear_on_submit=True):
         else:
             st.warning("Please enter an item name.")
 
-# -----------------------------
-# LOAD DATA
-# -----------------------------
+
+# LOAD EXPENSES
 df = get_expenses()
 
 st.divider()
-
 st.header("📊 Expense Dashboard")
 
 if df.empty:
@@ -147,13 +148,15 @@ df["expense_date"] = pd.to_datetime(
 
 df = df.dropna(subset=["amount", "expense_date"])
 
-# -----------------------------
+if df.empty:
+    st.info("No valid expense records found.")
+    st.stop()
+
+
 # TOTALS BY CURRENCY
-# -----------------------------
 st.subheader("💵 Total Spending")
 
 currencies = sorted(df["currency"].dropna().unique())
-
 metric_cols = st.columns(min(len(currencies), 3))
 
 for index, curr in enumerate(currencies):
@@ -169,11 +172,9 @@ for index, curr in enumerate(currencies):
 
 st.divider()
 
-# -----------------------------
-# SPENDING BY ITEM
-# -----------------------------
-st.subheader("🛒 Spending by Item")
 
+# SPENDING BY ITEM
+st.subheader("🛒 Spending by Item")
 st.caption("See which products are costing you the most.")
 
 for curr in currencies:
@@ -194,6 +195,8 @@ for curr in currencies:
         y="item",
         orientation="h",
         text="amount",
+        color="item",
+        color_discrete_sequence=PASTEL_COLORS,
         title=f"Items purchased in {curr}"
     )
 
@@ -207,16 +210,17 @@ for curr in currencies:
         yaxis_title="Item",
         showlegend=False,
         height=max(300, len(item_totals) * 45),
-        margin=dict(l=20, r=50, t=50, b=30)
+        margin=dict(l=20, r=50, t=50, b=30),
+        plot_bgcolor="white",
+        paper_bgcolor="white"
     )
 
     st.plotly_chart(fig, use_container_width=True)
 
 st.divider()
 
-# -----------------------------
+
 # CATEGORY BREAKDOWN
-# -----------------------------
 st.subheader("📂 Category Breakdown")
 
 for curr in currencies:
@@ -237,6 +241,7 @@ for curr in currencies:
             names="category",
             values="amount",
             hole=0.55,
+            color_discrete_sequence=PASTEL_COLORS,
             title=f"Category Breakdown - {curr}"
         )
 
@@ -245,10 +250,15 @@ for curr in currencies:
             textinfo="label+percent"
         )
 
+        fig.update_layout(
+            paper_bgcolor="white"
+        )
+
         st.plotly_chart(fig, use_container_width=True)
 
     else:
         only_category = category_totals.iloc[0]["category"]
+
         st.info(
             f"All spending in {curr} is currently under "
             f"{only_category}. Add expenses in other categories "
@@ -257,9 +267,8 @@ for curr in currencies:
 
 st.divider()
 
-# -----------------------------
+
 # MONTHLY SPENDING TREND
-# -----------------------------
 st.subheader("📅 Monthly Spending Trend")
 
 df["month"] = df["expense_date"].dt.to_period("M").astype(str)
@@ -286,9 +295,16 @@ for curr in currencies:
             title=f"Monthly Spending - {curr}"
         )
 
+        fig.update_traces(
+            line=dict(color="#8EAD85", width=3),
+            marker=dict(color="#E8AEB7", size=10)
+        )
+
         fig.update_layout(
             xaxis_title="Month",
-            yaxis_title=f"Amount ({curr})"
+            yaxis_title=f"Amount ({curr})",
+            plot_bgcolor="white",
+            paper_bgcolor="white"
         )
 
         st.plotly_chart(fig, use_container_width=True)
@@ -301,13 +317,15 @@ for curr in currencies:
 
 st.divider()
 
-# -----------------------------
+
 # TRANSACTION HISTORY
-# -----------------------------
 st.subheader("📜 Transaction History")
 
 history = df.copy()
-history["expense_date"] = history["expense_date"].dt.strftime("%d %b %Y")
+
+history["expense_date"] = history["expense_date"].dt.strftime(
+    "%d %b %Y"
+)
 
 history = history.rename(columns={
     "item": "Item",
@@ -323,4 +341,4 @@ st.dataframe(
     hide_index=True
 )
 
-st.caption("SpendSense AI | Household Expense Tracker")
+st.caption("SpendSense AI | Household Expense Tracker 🌸")
