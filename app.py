@@ -101,23 +101,72 @@ with get_connection() as conn:
         conn
     )
 
+
 if not df.empty:
+
+    st.subheader("📋 All Transactions")
 
     st.dataframe(
         df.drop(columns=["id"]),
         use_container_width=True
     )
 
-    st.subheader("Spending by currency")
+    st.divider()
+
+    st.header("📊 Spending Dashboard")
+
+    # Total spending by currency
+    st.subheader("💰 Spending by Currency")
 
     totals = df.groupby("currency")["amount"].sum()
 
-    for currency, total in totals.items():
-        st.metric(currency, f"{total:,.2f}")
+    columns = st.columns(len(totals))
+
+    for column, (currency, total) in zip(columns, totals.items()):
+        column.metric(currency, f"{total:,.2f}")
+
+    st.divider()
+
+    # Category charts, separated by currency
+    st.subheader("🛒 Spending by Category")
+
+    for currency in df["currency"].unique():
+
+        currency_data = df[df["currency"] == currency]
+
+        category_totals = (
+            currency_data.groupby("category")["amount"].sum()
+        )
+
+        st.write(f"**{currency}**")
+        st.bar_chart(category_totals)
+
+    st.divider()
+
+    # Monthly spending
+    st.subheader("📅 Monthly Spending")
+
+    df["month"] = pd.to_datetime(
+        df["expense_date"]
+    ).dt.to_period("M").astype(str)
+
+    monthly_totals = (
+        df.groupby(["month", "currency"])["amount"].sum()
+        .reset_index()
+    )
+
+    for currency in monthly_totals["currency"].unique():
+
+        monthly_data = monthly_totals[
+            monthly_totals["currency"] == currency
+        ]
+
+        st.write(f"**{currency}**")
+        st.bar_chart(
+            monthly_data.set_index("month")["amount"]
+        )
 
 else:
     st.info("No expenses yet. Add your first expense!")
-
-st.caption("SpendSense AI | Powered by Python and SQLite")
 
 
