@@ -2,7 +2,10 @@
 import streamlit as st
 import pandas as pd
 import sqlite3
+import plotly.express as px
 from datetime import date
+
+# ---------------- PAGE SETTINGS ----------------
 
 st.set_page_config(
     page_title="SpendSense AI",
@@ -10,37 +13,65 @@ st.set_page_config(
     layout="wide"
 )
 
-# Connect to our database
+# ---------------- DATABASE ----------------
+
 def get_connection():
     return sqlite3.connect("spendsense.db")
 
-# Create the expenses table
-with get_connection() as conn:
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS expenses (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            item TEXT NOT NULL,
-            amount REAL NOT NULL,
-            currency TEXT NOT NULL,
-            category TEXT NOT NULL,
-            expense_date TEXT NOT NULL
+def create_database():
+    with get_connection() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS expenses (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                item TEXT NOT NULL,
+                amount REAL NOT NULL,
+                currency TEXT NOT NULL,
+                category TEXT NOT NULL,
+                expense_date TEXT NOT NULL
+            )
+        """)
+
+def add_expense(item, amount, currency, category, expense_date):
+    with get_connection() as conn:
+        conn.execute("""
+            INSERT INTO expenses
+            (item, amount, currency, category, expense_date)
+            VALUES (?, ?, ?, ?, ?)
+        """, (item, amount, currency, category, expense_date))
+
+def get_expenses():
+    with get_connection() as conn:
+        return pd.read_sql_query(
+            "SELECT * FROM expenses ORDER BY expense_date DESC, id DESC",
+            conn
         )
-    """)
+
+create_database()
+
+# ---------------- HEADER ----------------
 
 st.title("💰 SpendSense AI")
 st.subheader("Your smart household expense tracker")
 
-st.write("Track your spending across different currencies.")
+st.write(
+    "Understand your spending. Track your purchases. "
+    "Manage multiple currencies."
+)
 
 st.divider()
 
-st.header("➕ Add a new expense")
+# ---------------- ADD EXPENSE ----------------
 
-with st.form("expense_form"):
+st.header("➕ Add a New Expense")
 
-    expense_name = st.text_input("What did you buy?")
+with st.form("expense_form", clear_on_submit=True):
 
-    col1, col2 = st.columns(2)
+    item = st.text_input(
+        "What did you buy?",
+        placeholder="e.g. Milk, Rice, Chicken"
+    )
+
+    col1, col2, col3 = st.columns(3)
 
     with col1:
         amount = st.number_input(
@@ -50,123 +81,152 @@ with st.form("expense_form"):
             step=1.0
         )
 
+    with col2:
         currency = st.selectbox(
             "Currency",
             ["SAR", "PKR", "USD", "AED", "EUR", "GBP"]
         )
 
-    with col2:
+    with col3:
         category = st.selectbox(
             "Category",
-            ["Groceries", "Dairy", "Meat",
-             "Vegetables", "Snacks", "Other"]
+            [
+                "Groceries",
+                "Dairy",
+                "Meat",
+                "Vegetables",
+                "Fruits",
+                "Snacks",
+                "Cleaning",
+                "Other"
+            ]
         )
 
-        expense_date = st.date_input(
-            "Purchase date",
-            value=date.today()
-        )
+    expense_date = st.date_input(
+        "Purchase Date",
+        value=date.today()
+    )
 
-    submitted = st.form_submit_button("Add Expense")
+    submitted = st.form_submit_button(
+        "➕ Save Expense",
+        use_container_width=True
+    )
 
     if submitted:
-        if expense_name.strip():
-            with get_connection() as conn:
-                conn.execute(
-                    """
-                    INSERT INTO expenses
-                    (item, amount, currency, category, expense_date)
-                    VALUES (?, ?, ?, ?, ?)
-                    """,
-                    (
-                        expense_name.strip(),
-                        amount,
-                        currency,
-                        category,
-                        expense_date.isoformat()
-                    )
-                )
-
-            st.success("Expense saved to database!")
+        if item.strip():
+            add_expense(
+                item.strip(),
+                amount,
+                currency,
+                category,
+                expense_date.isoformat()
+            )
+            st.success("Expense saved successfully!")
+            st.rerun()
         else:
             st.error("Please enter an item name.")
 
 st.divider()
 
-st.header("📊 Your expenses")
+# ---------------- DASHBOARD ----------------
 
-with get_connection() as conn:
-    df = pd.read_sql_query(
-        "SELECT * FROM expenses ORDER BY expense_date DESC, id DESC",
-        conn
-    )
+df = get_expenses()
 
+st.header("📊 Your Spending Dashboard")
 
 if not df.empty:
 
-    st.subheader("📋 All Transactions")
-
-    st.dataframe(
-        df.drop(columns=["id"]),
-        use_container_width=True
-    )
-
-    st.divider()
-
-    st.header("📊 Spending Dashboard")
-
-    # Total spending by currency
+    # Currency totals
     st.subheader("💰 Spending by Currency")
 
     totals = df.groupby("currency")["amount"].sum()
 
-    columns = st.columns(len(totals))
+    cols = st.columns(len(totals))
 
-    for column, (currency, total) in zip(columns, totals.items()):
-        column.metric(currency, f"{total:,.2f}")
+    for col, (curr, total) in zip(cols, totals.items()):
+        col.metric(curr, f"{total:,.2f}")
 
     st.divider()
 
-    # Category charts, separated by currency
-    st.subheader("🛒 Spending by Category")
+    # Category donut charts
+    st.subheader("🍩 Spending by Category")
 
-    for currency in df["currency"].unique():
+    for curr in sorted(df["currency"].unique()):
 
-        currency_data = df[df["currency"] == currency]
+        currency_data = df[df["currency"] == curr]
 
-        category_totals = (
-            currency_data.groupby("category")["amount"].sum()
+        category_data = (
+            currency_data.groupby("category")["amount"]
+            .sum()
+            .reset_index()
         )
 
-        st.write(f"**{currency}**")
-        st.bar_chart(category_totals)
+        fig = px.pie(
+            category_data,
+            names="category",
+            values="amount",
+            hole=0.55,
+            title=f"{curr} Category Breakdown"
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
 
     st.divider()
 
-    # Monthly spending
-    st.subheader("📅 Monthly Spending")
+    # Monthly spending trends
+    st.subheader("📈 Monthly Spending Trends")
 
     df["month"] = pd.to_datetime(
         df["expense_date"]
     ).dt.to_period("M").astype(str)
 
-    monthly_totals = (
-        df.groupby(["month", "currency"])["amount"].sum()
+    monthly = (
+        df.groupby(["month", "currency"])["amount"]
+        .sum()
         .reset_index()
+        .sort_values("month")
     )
 
-    for currency in monthly_totals["currency"].unique():
+    for curr in sorted(monthly["currency"].unique()):
 
-        monthly_data = monthly_totals[
-            monthly_totals["currency"] == currency
+        monthly_data = monthly[
+            monthly["currency"] == curr
         ]
 
-        st.write(f"**{currency}**")
-        st.bar_chart(
-            monthly_data.set_index("month")["amount"]
+        fig = px.line(
+            monthly_data,
+            x="month",
+            y="amount",
+            markers=True,
+            title=f"{curr} Monthly Spending",
+            labels={
+                "month": "Month",
+                "amount": f"Amount ({curr})"
+            }
         )
 
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    st.divider()
+
+    # Transaction history
+    st.subheader("🧾 Transaction History")
+
+    st.dataframe(
+        df.drop(columns=["id", "month"], errors="ignore"),
+        use_container_width=True,
+        hide_index=True
+    )
+
 else:
-    st.info("No expenses yet. Add your first expense!")
+    st.info("No expenses yet. Add your first expense above!")
 
+st.divider()
 
+st.caption("SpendSense AI | Built with Python, Streamlit, SQLite and Plotly")
