@@ -4,22 +4,25 @@ import pandas as pd
 import sqlite3
 import plotly.express as px
 from datetime import date
+from google import genai
 
+# -----------------------------
+# PAGE SETTINGS
+# -----------------------------
 st.set_page_config(
     page_title="SpendSense AI",
     page_icon="💰",
     layout="wide"
 )
 
-# PASTEL COLOUR PALETTE
 PASTEL_COLORS = [
-    "#A8C3A0",  # Sage
-    "#E8AEB7",  # Dusty pink
-    "#B9AEDC",  # Lavender
-    "#F4C6A6",  # Peach
-    "#F2D98D",  # Butter yellow
-    "#B5D8C0",  # Mint
-    "#D9B8A7"   # Soft beige
+    "#A8C3A0",
+    "#E8AEB7",
+    "#B9AEDC",
+    "#F4C6A6",
+    "#F2D98D",
+    "#B5D8C0",
+    "#D9B8A7"
 ]
 
 st.title("💰 SpendSense AI")
@@ -28,7 +31,9 @@ st.caption("Your smart household expense tracker")
 DB_NAME = "spendsense.db"
 
 
+# -----------------------------
 # DATABASE
+# -----------------------------
 def create_database():
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
@@ -77,7 +82,9 @@ def get_expenses():
 create_database()
 
 
+# -----------------------------
 # ADD EXPENSE
+# -----------------------------
 st.header("➕ Add a New Expense")
 
 with st.form("expense_form", clear_on_submit=True):
@@ -130,7 +137,9 @@ with st.form("expense_form", clear_on_submit=True):
             st.warning("Please enter an item name.")
 
 
+# -----------------------------
 # LOAD EXPENSES
+# -----------------------------
 df = get_expenses()
 
 st.divider()
@@ -153,7 +162,9 @@ if df.empty:
     st.stop()
 
 
+# -----------------------------
 # TOTALS BY CURRENCY
+# -----------------------------
 st.subheader("💵 Total Spending")
 
 currencies = sorted(df["currency"].dropna().unique())
@@ -173,7 +184,9 @@ for index, curr in enumerate(currencies):
 st.divider()
 
 
+# -----------------------------
 # SPENDING BY ITEM
+# -----------------------------
 st.subheader("🛒 Spending by Item")
 st.caption("See which products are costing you the most.")
 
@@ -220,7 +233,9 @@ for curr in currencies:
 st.divider()
 
 
+# -----------------------------
 # CATEGORY BREAKDOWN
+# -----------------------------
 st.subheader("📂 Category Breakdown")
 
 for curr in currencies:
@@ -250,9 +265,7 @@ for curr in currencies:
             textinfo="label+percent"
         )
 
-        fig.update_layout(
-            paper_bgcolor="white"
-        )
+        fig.update_layout(paper_bgcolor="white")
 
         st.plotly_chart(fig, use_container_width=True)
 
@@ -268,7 +281,9 @@ for curr in currencies:
 st.divider()
 
 
+# -----------------------------
 # MONTHLY SPENDING TREND
+# -----------------------------
 st.subheader("📅 Monthly Spending Trend")
 
 df["month"] = df["expense_date"].dt.to_period("M").astype(str)
@@ -318,7 +333,9 @@ for curr in currencies:
 st.divider()
 
 
+# -----------------------------
 # TRANSACTION HISTORY
+# -----------------------------
 st.subheader("📜 Transaction History")
 
 history = df.copy()
@@ -341,4 +358,40 @@ st.dataframe(
     hide_index=True
 )
 
+st.divider()
+
+
+# -----------------------------
+# GEMINI AI CONNECTION TEST
+# -----------------------------
+st.header("🤖 Gemini AI Connection")
+st.caption("Let's check whether SpendSense can communicate with Gemini.")
+
+if st.button("Test Gemini Connection"):
+
+    try:
+        api_key = st.secrets["GEMINI_API_KEY"]
+
+        client = genai.Client(api_key=api_key)
+
+        response = client.models.generate_content(
+            model="gemini-3.8-flash",
+            contents="Reply with exactly: SpendSense AI is connected!"
+        )
+
+        if response.text:
+            st.success("Gemini connected successfully! 🎉")
+            st.write(response.text)
+        else:
+            st.warning("Gemini responded, but returned no text.")
+
+    except Exception as error:
+        st.error("Gemini connection failed.")
+        st.caption(
+            "Please check your API key, model access, "
+            "package installation and Streamlit logs."
+        )
+        st.code(str(error))
+
+st.divider()
 st.caption("SpendSense AI | Household Expense Tracker 🌸")
