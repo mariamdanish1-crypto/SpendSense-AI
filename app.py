@@ -99,7 +99,6 @@ TEXT = {
         "footer": "SpendSense AI | Household Expense Tracker 🌸",
         "arabic_col": "Arabic Name",
         "english_col": "English Name",
-
         "insights": "🧠 Smart Spending Insights",
         "insights_help": "Discover patterns in your household spending.",
         "period": "Analysis period",
@@ -117,7 +116,6 @@ TEXT = {
         "no_frequent": "No products have been purchased repeatedly in this period.",
         "no_alerts": "No notable spending patterns detected yet.",
         "share": "of spending",
-        "purchases": "purchases",
         "times": "times",
         "concentration": "Spending is concentrated in",
         "concentration_detail": "accounts for",
@@ -129,13 +127,37 @@ TEXT = {
         "product_col": "Product",
         "count_col": "Purchase count",
         "spent_col": "Total spent",
-
         "ai_analysis": "🤖 Gemini Spending Explanation",
         "ai_help": "Ask Gemini to explain your spending patterns and suggest practical ways to manage expenses.",
         "ai_button": "✨ Explain My Spending",
         "ai_loading": "Gemini is analysing your spending summaries...",
         "ai_error": "Could not generate the analysis.",
-        "ai_note": "This analysis is based on recorded expenses, not a personal budget."
+        "ai_note": "This analysis is based on recorded expenses and saved budgets.",
+        "budget_title": "🎯 Monthly Category Budgets",
+        "budget_help": "Set a monthly spending limit for each category and track your progress.",
+        "budget_month": "Budget month",
+        "budget_category": "Budget category",
+        "budget_amount": "Monthly budget limit",
+        "budget_save": "Save Budget",
+        "budget_saved": "Budget saved successfully!",
+        "budget_invalid": "Please enter a valid budget amount.",
+        "budget_status": "Budget progress",
+        "budget_spent": "Spent",
+        "budget_limit": "Budget",
+        "budget_left": "Remaining",
+        "budget_over": "Over budget",
+        "budget_used": "used",
+        "budget_no_data": "No budgets set for this month yet.",
+        "budget_currency": "Budget currency",
+        "budget_set": "Set or update a budget",
+        "budget_exceeded": "Budget exceeded",
+        "budget_warning": "You have exceeded your budget for",
+        "budget_ok": "Within budget",
+        "budget_no_expenses": "No spending recorded in this category yet.",
+        "budget_delete": "Delete this budget",
+        "budget_deleted": "Budget deleted.",
+        "budget_delete_confirm": "Are you sure you want to delete this budget?",
+        "budget_month_note": "Budgets are saved separately for each month, category and currency."
     },
 
     "Arabic": {
@@ -189,7 +211,6 @@ TEXT = {
         "footer": "سبيند سينس AI | متتبع مصروفات المنزل 🌸",
         "arabic_col": "الاسم بالعربية",
         "english_col": "الاسم بالإنجليزية",
-
         "insights": "🧠 تحليلات الإنفاق الذكية",
         "insights_help": "اكتشف أنماط الإنفاق في منزلك.",
         "period": "فترة التحليل",
@@ -207,7 +228,6 @@ TEXT = {
         "no_frequent": "لا توجد منتجات تم شراؤها بشكل متكرر خلال هذه الفترة.",
         "no_alerts": "لم يتم اكتشاف أنماط ملحوظة حتى الآن.",
         "share": "من الإنفاق",
-        "purchases": "مشتريات",
         "times": "مرات",
         "concentration": "يتركز الإنفاق في فئة",
         "concentration_detail": "تمثل",
@@ -219,13 +239,37 @@ TEXT = {
         "product_col": "المنتج",
         "count_col": "عدد المشتريات",
         "spent_col": "إجمالي الإنفاق",
-
         "ai_analysis": "🤖 تحليل الإنفاق بواسطة Gemini",
         "ai_help": "دع Gemini يشرح أنماط إنفاقك ويقترح طرقاً عملية لإدارة المصروفات.",
         "ai_button": "✨ حلل إنفاقي",
         "ai_loading": "يقوم Gemini بتحليل ملخصات إنفاقك...",
         "ai_error": "تعذر إنشاء التحليل.",
-        "ai_note": "يعتمد هذا التحليل على المصروفات المسجلة وليس على ميزانية شخصية."
+        "ai_note": "يعتمد هذا التحليل على المصروفات المسجلة والميزانيات المحفوظة.",
+        "budget_title": "🎯 الميزانيات الشهرية حسب الفئة",
+        "budget_help": "حدد حداً شهرياً للإنفاق في كل فئة وتابع تقدمك.",
+        "budget_month": "شهر الميزانية",
+        "budget_category": "فئة الميزانية",
+        "budget_amount": "حد الميزانية الشهري",
+        "budget_save": "حفظ الميزانية",
+        "budget_saved": "تم حفظ الميزانية بنجاح!",
+        "budget_invalid": "يرجى إدخال مبلغ ميزانية صحيح.",
+        "budget_status": "تقدم الميزانية",
+        "budget_spent": "الإنفاق",
+        "budget_limit": "الميزانية",
+        "budget_left": "المتبقي",
+        "budget_over": "تجاوز الميزانية",
+        "budget_used": "مستخدم",
+        "budget_no_data": "لم يتم تحديد ميزانيات لهذا الشهر بعد.",
+        "budget_currency": "عملة الميزانية",
+        "budget_set": "إضافة أو تحديث ميزانية",
+        "budget_exceeded": "تم تجاوز الميزانية",
+        "budget_warning": "لقد تجاوزت ميزانيتك لفئة",
+        "budget_ok": "ضمن الميزانية",
+        "budget_no_expenses": "لا توجد مصروفات مسجلة في هذه الفئة حتى الآن.",
+        "budget_delete": "حذف هذه الميزانية",
+        "budget_deleted": "تم حذف الميزانية.",
+        "budget_delete_confirm": "هل أنت متأكد من حذف هذه الميزانية؟",
+        "budget_month_note": "يتم حفظ الميزانيات بشكل منفصل لكل شهر وفئة وعملة."
     }
 }
 
@@ -239,11 +283,7 @@ if "authenticated" not in st.session_state:
 if not st.session_state["authenticated"]:
     st.title("🔐 SpendSense AI")
     st.write("Enter your private app password to continue.")
-
-    entered_password = st.text_input(
-        "App password",
-        type="password"
-    )
+    entered_password = st.text_input("App password", type="password")
 
     if st.button("Unlock SpendSense"):
         if entered_password == st.secrets["APP_PASSWORD"]:
@@ -292,10 +332,7 @@ T = TEXT[language]
 if language == "Arabic":
     st.markdown("""
         <style>
-        .stApp {
-            direction: rtl;
-            text-align: right;
-        }
+        .stApp { direction: rtl; text-align: right; }
         .stMarkdown, .stText, label, p, h1, h2, h3 {
             text-align: right;
         }
@@ -309,14 +346,7 @@ st.caption(T["subtitle"])
 # -----------------------------
 # DATABASE FUNCTIONS
 # -----------------------------
-def add_expense(
-    item_ar,
-    item_en,
-    amount,
-    currency,
-    category,
-    expense_date
-):
+def add_expense(item_ar, item_en, amount, currency, category, expense_date):
     legacy_name = item_en if item_en else item_ar
 
     record = {
@@ -353,6 +383,53 @@ def get_expenses():
     return pd.DataFrame(response.data)
 
 
+def save_budget(budget_month, category, currency, amount):
+    record = {
+        "budget_month": str(budget_month),
+        "category": category,
+        "currency": currency,
+        "budget_amount": float(amount)
+    }
+
+    return (
+        supabase.table("budgets")
+        .upsert(
+            record,
+            on_conflict="budget_month,category,currency"
+        )
+        .execute()
+    )
+
+
+def get_budgets(budget_month):
+    response = (
+        supabase.table("budgets")
+        .select("*")
+        .eq("budget_month", str(budget_month))
+        .order("category")
+        .execute()
+    )
+
+    if not response.data:
+        return pd.DataFrame(
+            columns=[
+                "id", "budget_month", "category",
+                "currency", "budget_amount"
+            ]
+        )
+
+    return pd.DataFrame(response.data)
+
+
+def delete_budget(budget_id):
+    return (
+        supabase.table("budgets")
+        .delete()
+        .eq("id", int(budget_id))
+        .execute()
+    )
+
+
 # -----------------------------
 # CATEGORY HELPERS
 # -----------------------------
@@ -382,7 +459,6 @@ DISPLAY_CATEGORIES = [
 # GEMINI RECEIPT READER
 # -----------------------------
 def read_receipt(uploaded_file):
-
     client = genai.Client(
         api_key=st.secrets["GEMINI_API_KEY"]
     )
@@ -394,7 +470,6 @@ def read_receipt(uploaded_file):
     English, or both.
 
     For EVERY purchased product, extract:
-
     1. The original product name exactly as printed.
     2. An accurate English translation.
     3. The individual final price.
@@ -454,7 +529,6 @@ def read_receipt(uploaded_file):
     mime_type = uploaded_file.type
 
     if mime_type == "application/pdf":
-
         temp_path = None
         remote_file = None
 
@@ -486,9 +560,7 @@ def read_receipt(uploaded_file):
                     client.files.delete(name=remote_file.name)
                 except Exception:
                     pass
-
     else:
-
         image_part = types.Part.from_bytes(
             data=file_bytes,
             mime_type=mime_type
@@ -518,7 +590,6 @@ def read_receipt(uploaded_file):
 # GEMINI SPENDING ANALYSIS
 # -----------------------------
 def generate_spending_analysis(summary):
-
     client = genai.Client(
         api_key=st.secrets["GEMINI_API_KEY"]
     )
@@ -531,16 +602,16 @@ def generate_spending_analysis(summary):
     {json.dumps(summary, ensure_ascii=False, indent=2)}
 
     Your tasks:
-
     1. Explain the most important spending patterns.
-    2. Identify categories that deserve attention.
-    3. Explain which products contribute most to spending.
-    4. Suggest realistic ways to manage household expenses.
-    5. Highlight repeated purchases only when relevant.
+    2. Compare actual spending with the supplied budgets.
+    3. Identify categories that exceeded their budgets.
+    4. Explain which products contribute most to spending.
+    5. Suggest realistic ways to manage household expenses.
+    6. Highlight repeated purchases only when relevant.
 
     IMPORTANT RULES:
-
     - Never assume that expensive means unnecessary.
+    - Use budget comparisons only when budget data is supplied.
     - Never call something overspending without a budget
       or a meaningful comparison.
     - Do not invent prices, transactions or spending habits.
@@ -557,9 +628,7 @@ def generate_spending_analysis(summary):
     response = client.models.generate_content(
         model=MODEL_NAME,
         contents=prompt,
-        config=types.GenerateContentConfig(
-            temperature=0.3
-        )
+        config=types.GenerateContentConfig(temperature=0.3)
     )
 
     if not response.text:
@@ -574,31 +643,23 @@ def generate_spending_analysis(summary):
 st.header(T["add"])
 
 with st.form("expense_form", clear_on_submit=True):
-
     col1, col2 = st.columns(2)
 
     with col1:
         item_ar = st.text_input(T["arabic_name"])
-
         amount = st.number_input(
             T["amount"],
             min_value=0.01,
             step=1.0
         )
-
-        currency = st.selectbox(
-            T["currency"],
-            CURRENCIES
-        )
+        currency = st.selectbox(T["currency"], CURRENCIES)
 
     with col2:
         item_en = st.text_input(T["english_name"])
-
         category_display = st.selectbox(
             T["category"],
             DISPLAY_CATEGORIES
         )
-
         expense_date = st.date_input(
             T["date"],
             value=date.today()
@@ -607,9 +668,7 @@ with st.form("expense_form", clear_on_submit=True):
     submitted = st.form_submit_button(T["save"])
 
     if submitted:
-
         if item_ar.strip() or item_en.strip():
-
             try:
                 add_expense(
                     item_ar.strip(),
@@ -619,14 +678,11 @@ with st.form("expense_form", clear_on_submit=True):
                     category_from_display(category_display),
                     expense_date
                 )
-
                 st.success(T["saved"])
                 st.rerun()
-
             except Exception as error:
                 st.error("Could not save this expense.")
                 st.caption(str(error))
-
         else:
             st.warning(T["enter_item"])
 
@@ -644,15 +700,11 @@ uploaded_file = st.file_uploader(
 )
 
 if uploaded_file is not None:
-
     st.caption(uploaded_file.name)
 
     if uploaded_file.size > 15 * 1024 * 1024:
-
         st.error(T["file_size"])
-
     else:
-
         if uploaded_file.type.startswith("image/"):
             st.image(
                 uploaded_file,
@@ -661,29 +713,17 @@ if uploaded_file is not None:
             )
 
         if st.button(T["scan"]):
-
             try:
                 with st.spinner(T["reading"]):
-
                     result = read_receipt(uploaded_file)
 
                 cleaned_items = []
 
                 for entry in result.get("items", []):
-
                     try:
-                        item_ar = str(
-                            entry.get("item_ar", "")
-                        ).strip()
-
-                        item_en = str(
-                            entry.get("item_en", "")
-                        ).strip()
-
-                        price = float(
-                            entry.get("amount", 0)
-                        )
-
+                        item_ar = str(entry.get("item_ar", "")).strip()
+                        item_en = str(entry.get("item_en", "")).strip()
+                        price = float(entry.get("amount", 0))
                         category = str(
                             entry.get("category", "Other")
                         ).strip()
@@ -692,38 +732,27 @@ if uploaded_file is not None:
                             category = "Other"
 
                         if (item_ar or item_en) and price > 0:
-
                             cleaned_items.append({
                                 T["arabic_col"]: item_ar,
                                 T["english_col"]: item_en,
                                 T["amount_col"]: price,
                                 T["category_col"]: display_category(category)
                             })
-
                     except (ValueError, TypeError):
                         continue
 
                 if not cleaned_items:
-
                     st.warning(T["not_found"])
-
                 else:
-
-                    st.session_state.pop(
-                        "receipt_editor",
-                        None
+                    st.session_state.pop("receipt_editor", None)
+                    st.session_state["receipt_items"] = pd.DataFrame(
+                        cleaned_items
                     )
-
-                    st.session_state["receipt_items"] = (
-                        pd.DataFrame(cleaned_items)
+                    st.session_state["receipt_store"] = result.get(
+                        "store_name", "Unknown"
                     )
-
-                    st.session_state["receipt_store"] = (
-                        result.get("store_name", "Unknown")
-                    )
-
-                    st.session_state["receipt_date"] = (
-                        result.get("receipt_date", "")
+                    st.session_state["receipt_date"] = result.get(
+                        "receipt_date", ""
                     )
 
                     extracted_currency = str(
@@ -739,9 +768,7 @@ if uploaded_file is not None:
                     st.success(
                         f'{T["found"]} {len(cleaned_items)} {T["products"]}'
                     )
-
             except Exception as error:
-
                 st.error(T["failed"])
                 st.caption(str(error))
 
@@ -750,7 +777,6 @@ if uploaded_file is not None:
 # REVIEW RECEIPT
 # -----------------------------
 if "receipt_items" in st.session_state:
-
     st.divider()
     st.subheader(T["review"])
     st.write(T["review_help"])
@@ -767,10 +793,8 @@ if "receipt_items" in st.session_state:
             st.session_state.get("receipt_date", ""),
             errors="coerce"
         )
-
         if pd.notna(parsed_date):
             default_date = parsed_date.date()
-
     except Exception:
         pass
 
@@ -816,19 +840,12 @@ if "receipt_items" in st.session_state:
     st.caption(T["check"])
 
     if st.button(T["confirm"]):
-
         saved_count = 0
 
         try:
             for _, row in edited_items.iterrows():
-
-                name_ar = str(
-                    row[T["arabic_col"]]
-                ).strip()
-
-                name_en = str(
-                    row[T["english_col"]]
-                ).strip()
+                name_ar = str(row[T["arabic_col"]]).strip()
+                name_en = str(row[T["english_col"]]).strip()
 
                 try:
                     price = float(row[T["amount_col"]])
@@ -840,7 +857,6 @@ if "receipt_items" in st.session_state:
                 )
 
                 if (name_ar or name_en) and price > 0:
-
                     add_expense(
                         name_ar,
                         name_en,
@@ -849,24 +865,16 @@ if "receipt_items" in st.session_state:
                         category,
                         receipt_date
                     )
-
                     saved_count += 1
 
             if saved_count > 0:
-
                 del st.session_state["receipt_items"]
-
-                st.session_state.pop(
-                    "receipt_editor",
-                    None
-                )
+                st.session_state.pop("receipt_editor", None)
 
                 st.success(
                     f'{T["saved_count"]} {saved_count} {T["expenses"]}'
                 )
-
                 st.rerun()
-
             else:
                 st.warning(T["no_valid"])
 
@@ -890,27 +898,18 @@ except Exception as error:
 
 
 if df.empty:
-
     st.info(T["empty"])
 
 else:
-
-    df["amount"] = pd.to_numeric(
-        df["amount"],
-        errors="coerce"
-    )
-
+    df["amount"] = pd.to_numeric(df["amount"], errors="coerce")
     df["expense_date"] = pd.to_datetime(
         df["expense_date"],
         errors="coerce"
     )
 
-    df = df.dropna(
-        subset=["amount", "expense_date"]
-    )
+    df = df.dropna(subset=["amount", "expense_date"])
 
     if not df.empty:
-
         if language == "Arabic":
             df["display_item"] = (
                 df["item_ar"].fillna("").replace("", pd.NA)
@@ -924,18 +923,161 @@ else:
                 .fillna(df["item"])
             )
 
-        df["display_item"] = (
-            df["display_item"].fillna("Unknown")
+        df["display_item"] = df["display_item"].fillna("Unknown")
+
+        currencies = sorted(df["currency"].dropna().unique())
+
+        # -----------------------------
+        # MONTHLY CATEGORY BUDGETS
+        # -----------------------------
+        st.divider()
+        st.header(T["budget_title"])
+        st.caption(T["budget_help"])
+        st.caption(T["budget_month_note"])
+
+        budget_month_input = st.date_input(
+            T["budget_month"],
+            value=date.today().replace(day=1),
+            key="budget_month_picker"
         )
 
-        currencies = sorted(
-            df["currency"].dropna().unique()
-        )
+        budget_month = budget_month_input.replace(day=1)
+
+        # Load saved budgets for the selected month
+        try:
+            budgets_df = get_budgets(budget_month)
+        except Exception as error:
+            st.error("Could not load budgets from Supabase.")
+            st.caption(str(error))
+            budgets_df = pd.DataFrame()
+
+        # Budget entry form
+        st.subheader(T["budget_set"])
+
+        with st.form("budget_form", clear_on_submit=True):
+            budget_col1, budget_col2 = st.columns(2)
+
+            with budget_col1:
+                budget_category_display = st.selectbox(
+                    T["budget_category"],
+                    DISPLAY_CATEGORIES
+                )
+
+                budget_currency = st.selectbox(
+                    T["budget_currency"],
+                    CURRENCIES,
+                    index=CURRENCIES.index("SAR")
+                )
+
+            with budget_col2:
+                budget_amount = st.number_input(
+                    T["budget_amount"],
+                    min_value=0.0,
+                    step=50.0,
+                    format="%.2f"
+                )
+
+            budget_submitted = st.form_submit_button(T["budget_save"])
+
+            if budget_submitted:
+                if budget_amount > 0:
+                    try:
+                        save_budget(
+                            budget_month,
+                            category_from_display(
+                                budget_category_display
+                            ),
+                            budget_currency,
+                            budget_amount
+                        )
+                        st.success(T["budget_saved"])
+                        st.rerun()
+                    except Exception as error:
+                        st.error("Could not save this budget.")
+                        st.caption(str(error))
+                else:
+                    st.warning(T["budget_invalid"])
+
+        st.divider()
+        st.subheader(T["budget_status"])
+
+        if budgets_df.empty:
+            st.info(T["budget_no_data"])
+
+        else:
+            budget_records = budgets_df.to_dict(orient="records")
+
+            for budget in budget_records:
+                category = budget["category"]
+                curr = budget["currency"]
+                limit = float(budget["budget_amount"])
+
+                month_expenses = df[
+                    (df["expense_date"].dt.year == budget_month.year) &
+                    (df["expense_date"].dt.month == budget_month.month) &
+                    (df["category"] == category) &
+                    (df["currency"] == curr)
+                ]
+
+                spent = float(month_expenses["amount"].sum())
+                remaining = limit - spent
+                percentage = (spent / limit) if limit > 0 else 0
+
+                st.markdown(
+                    f"**{display_category(category)} — {curr}**"
+                )
+
+                metric1, metric2, metric3 = st.columns(3)
+
+                metric1.metric(
+                    T["budget_spent"],
+                    f"{spent:,.2f} {curr}"
+                )
+
+                metric2.metric(
+                    T["budget_limit"],
+                    f"{limit:,.2f} {curr}"
+                )
+
+                metric3.metric(
+                    T["budget_left"] if remaining >= 0 else T["budget_over"],
+                    f"{abs(remaining):,.2f} {curr}"
+                )
+
+                if percentage > 1:
+                    st.progress(1.0)
+                    st.error(
+                        f'⚠️ {T["budget_warning"]} '
+                        f'**{display_category(category)}**. '
+                        f'{percentage * 100:.1f}% {T["budget_used"]}.'
+                    )
+                else:
+                    st.progress(max(0.0, percentage))
+                    st.success(
+                        f'{T["budget_ok"]}: {percentage * 100:.1f}% '
+                        f'{T["budget_used"]}.'
+                    )
+
+                if spent == 0:
+                    st.caption(T["budget_no_expenses"])
+
+                if st.button(
+                    T["budget_delete"],
+                    key=f'delete_budget_{budget["id"]}'
+                ):
+                    try:
+                        delete_budget(budget["id"])
+                        st.success(T["budget_deleted"])
+                        st.rerun()
+                    except Exception as error:
+                        st.error("Could not delete this budget.")
+                        st.caption(str(error))
+
+                st.divider()
 
         # -----------------------------
         # SMART SPENDING INSIGHTS
         # -----------------------------
-        st.divider()
         st.header(T["insights"])
         st.caption(T["insights_help"])
 
@@ -946,7 +1088,6 @@ else:
         )
 
         if period_choice == T["custom"]:
-
             min_date = df["expense_date"].min().date()
             max_date = df["expense_date"].max().date()
 
@@ -978,29 +1119,21 @@ else:
                     (df["expense_date"].dt.date >= start_date) &
                     (df["expense_date"].dt.date <= end_date)
                 ].copy()
-
         else:
             insight_df = df.copy()
 
         st.caption(T["currency_note"])
 
         if insight_df.empty:
-
             st.info(T["no_insights"])
 
         else:
-
-            # -----------------------------
-            # HIGHEST SPENDING CATEGORY
-            # -----------------------------
+            # Highest spending category
             st.subheader(T["insight_category"])
 
             category_data = (
                 insight_df.dropna(subset=["category"])
-                .groupby(
-                    ["currency", "category"],
-                    as_index=False
-                )["amount"]
+                .groupby(["currency", "category"], as_index=False)["amount"]
                 .sum()
             )
 
@@ -1008,13 +1141,9 @@ else:
                 st.info(T["no_category"])
             else:
                 for curr in sorted(category_data["currency"].unique()):
-
                     curr_categories = category_data[
                         category_data["currency"] == curr
-                    ].sort_values(
-                        "amount",
-                        ascending=False
-                    )
+                    ].sort_values("amount", ascending=False)
 
                     total_for_currency = curr_categories["amount"].sum()
                     top_category = curr_categories.iloc[0]
@@ -1032,9 +1161,7 @@ else:
 
             st.divider()
 
-            # -----------------------------
-            # TOP 5 PRODUCTS
-            # -----------------------------
+            # Top 5 products
             st.subheader(T["insight_products"])
 
             product_data = (
@@ -1052,17 +1179,13 @@ else:
                 st.info(T["no_products"])
             else:
                 for curr in sorted(product_data["currency"].unique()):
-
                     st.markdown(f"**{curr}**")
 
                     top_products = (
                         product_data[
                             product_data["currency"] == curr
                         ]
-                        .sort_values(
-                            "amount",
-                            ascending=False
-                        )
+                        .sort_values("amount", ascending=False)
                         .head(5)
                         .rename(
                             columns={
@@ -1092,9 +1215,7 @@ else:
 
             st.divider()
 
-            # -----------------------------
-            # FREQUENTLY PURCHASED PRODUCTS
-            # -----------------------------
+            # Frequently purchased products
             st.subheader(T["insight_frequent"])
 
             frequent_data = (
@@ -1119,7 +1240,6 @@ else:
                 st.info(T["no_frequent"])
             else:
                 for curr in sorted(frequent_data["currency"].unique()):
-
                     st.markdown(f"**{curr}**")
 
                     frequent_currency = frequent_data[
@@ -1153,39 +1273,27 @@ else:
 
             st.divider()
 
-            # -----------------------------
-            # SPENDING OBSERVATIONS
-            # -----------------------------
+            # Spending observations
             st.subheader(T["insight_alerts"])
-
             observations_found = False
 
             if not category_data.empty:
-
                 for curr in sorted(category_data["currency"].unique()):
-
                     curr_categories = category_data[
                         category_data["currency"] == curr
-                    ].sort_values(
-                        "amount",
-                        ascending=False
-                    )
+                    ].sort_values("amount", ascending=False)
 
                     total_spending = curr_categories["amount"].sum()
 
                     if total_spending > 0:
-
                         top_category = curr_categories.iloc[0]
-
                         share = (
                             top_category["amount"] /
                             total_spending * 100
                         )
 
                         if share >= 50:
-
                             observations_found = True
-
                             st.info(
                                 f'📌 {T["concentration"]} '
                                 f'**{display_category(top_category["category"])}** '
@@ -1198,9 +1306,7 @@ else:
             ]
 
             for _, product in repeated_products.iterrows():
-
                 observations_found = True
-
                 st.info(
                     f'🔁 {T["repeat_alert"]} '
                     f'**{product["display_item"]}** '
@@ -1212,7 +1318,6 @@ else:
             if not observations_found:
                 st.success(T["no_alerts"])
 
-
             # -----------------------------
             # GEMINI SPENDING EXPLANATION
             # -----------------------------
@@ -1221,11 +1326,7 @@ else:
             st.caption(T["ai_help"])
             st.caption(T["ai_note"])
 
-            if st.button(
-                T["ai_button"],
-                key="gemini_analysis"
-            ):
-
+            if st.button(T["ai_button"], key="gemini_analysis"):
                 category_summary = (
                     category_data
                     .groupby(["currency", "category"])["amount"]
@@ -1236,18 +1337,42 @@ else:
 
                 top_product_summary = (
                     product_data
-                    .sort_values(
-                        "amount",
-                        ascending=False
-                    )
+                    .sort_values("amount", ascending=False)
                     .groupby("currency")
                     .head(5)
                     .to_dict(orient="records")
                 )
 
-                frequent_summary = (
-                    frequent_data.to_dict(orient="records")
+                frequent_summary = frequent_data.to_dict(
+                    orient="records"
                 )
+
+                # Include budgets for the month selected above
+                budget_summary = []
+
+                for budget in budget_records if not budgets_df.empty else []:
+                    category = budget["category"]
+                    curr = budget["currency"]
+                    limit = float(budget["budget_amount"])
+
+                    monthly_expenses = df[
+                        (df["expense_date"].dt.year == budget_month.year) &
+                        (df["expense_date"].dt.month == budget_month.month) &
+                        (df["category"] == category) &
+                        (df["currency"] == curr)
+                    ]
+
+                    spent = float(monthly_expenses["amount"].sum())
+
+                    budget_summary.append({
+                        "month": str(budget_month),
+                        "category": category,
+                        "currency": curr,
+                        "budget": limit,
+                        "spent": spent,
+                        "remaining": limit - spent,
+                        "over_budget": spent > limit
+                    })
 
                 analysis_summary = {
                     "language": language,
@@ -1255,23 +1380,18 @@ else:
                     "number_of_expenses": int(len(insight_df)),
                     "category_spending": category_summary,
                     "top_products": top_product_summary,
-                    "frequently_purchased_products": frequent_summary
+                    "frequently_purchased_products": frequent_summary,
+                    "monthly_budgets": budget_summary
                 }
 
                 try:
                     with st.spinner(T["ai_loading"]):
-
                         explanation = generate_spending_analysis(
                             analysis_summary
                         )
 
-                    st.session_state["gemini_spending_result"] = (
-                        explanation
-                    )
-
-                    st.session_state["gemini_spending_language"] = (
-                        language
-                    )
+                    st.session_state["gemini_spending_result"] = explanation
+                    st.session_state["gemini_spending_language"] = language
 
                 except Exception as error:
                     st.error(T["ai_error"])
@@ -1291,11 +1411,9 @@ else:
         # TOTALS
         # -----------------------------
         st.subheader(T["total"])
-
         metric_cols = st.columns(min(len(currencies), 3))
 
         for index, curr in enumerate(currencies):
-
             total = df.loc[
                 df["currency"] == curr,
                 "amount"
@@ -1315,14 +1433,10 @@ else:
         st.subheader(T["items"])
 
         for curr in currencies:
-
             currency_df = df[df["currency"] == curr]
 
             item_totals = (
-                currency_df.groupby(
-                    "display_item",
-                    as_index=False
-                )["amount"]
+                currency_df.groupby("display_item", as_index=False)["amount"]
                 .sum()
                 .sort_values("amount")
             )
@@ -1351,10 +1465,7 @@ else:
                 yaxis_title=""
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
+            st.plotly_chart(fig, use_container_width=True)
 
         st.divider()
 
@@ -1364,7 +1475,6 @@ else:
         st.subheader(T["category_breakdown"])
 
         for curr in currencies:
-
             category_totals = (
                 df[df["currency"] == curr]
                 .groupby("category", as_index=False)["amount"]
@@ -1376,7 +1486,6 @@ else:
             )
 
             if len(category_totals) > 1:
-
                 fig = px.pie(
                     category_totals,
                     names="display_category",
@@ -1390,13 +1499,9 @@ else:
                     textinfo="label+percent"
                 )
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
+                st.plotly_chart(fig, use_container_width=True)
 
             elif len(category_totals) == 1:
-
                 st.info(
                     f'{T["all_under"]} '
                     f'{display_category(category_totals.iloc[0]["category"])}.'
@@ -1416,7 +1521,6 @@ else:
         )
 
         for curr in currencies:
-
             monthly = (
                 df[df["currency"] == curr]
                 .groupby("month", as_index=False)["amount"]
@@ -1425,7 +1529,6 @@ else:
             )
 
             if len(monthly) >= 2:
-
                 fig = px.line(
                     monthly,
                     x="month",
@@ -1443,11 +1546,7 @@ else:
                     yaxis_title=T["amount"]
                 )
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
-
+                st.plotly_chart(fig, use_container_width=True)
             else:
                 st.info(T["trend_info"])
 
@@ -1459,11 +1558,9 @@ else:
         st.subheader(T["history"])
 
         history = df.copy()
-
         history["expense_date"] = (
             history["expense_date"].dt.strftime("%d %b %Y")
         )
-
         history["display_category"] = (
             history["category"].apply(display_category)
         )
