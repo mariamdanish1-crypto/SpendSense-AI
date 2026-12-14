@@ -100,7 +100,6 @@ TEXT = {
         "arabic_col": "Arabic Name",
         "english_col": "English Name",
 
-        # Spending insights
         "insights": "🧠 Smart Spending Insights",
         "insights_help": "Discover patterns in your household spending.",
         "period": "Analysis period",
@@ -129,7 +128,14 @@ TEXT = {
         "share_col": "Share",
         "product_col": "Product",
         "count_col": "Purchase count",
-        "spent_col": "Total spent"
+        "spent_col": "Total spent",
+
+        "ai_analysis": "🤖 Gemini Spending Explanation",
+        "ai_help": "Ask Gemini to explain your spending patterns and suggest practical ways to manage expenses.",
+        "ai_button": "✨ Explain My Spending",
+        "ai_loading": "Gemini is analysing your spending summaries...",
+        "ai_error": "Could not generate the analysis.",
+        "ai_note": "This analysis is based on recorded expenses, not a personal budget."
     },
 
     "Arabic": {
@@ -184,7 +190,6 @@ TEXT = {
         "arabic_col": "الاسم بالعربية",
         "english_col": "الاسم بالإنجليزية",
 
-        # Spending insights
         "insights": "🧠 تحليلات الإنفاق الذكية",
         "insights_help": "اكتشف أنماط الإنفاق في منزلك.",
         "period": "فترة التحليل",
@@ -213,9 +218,17 @@ TEXT = {
         "share_col": "النسبة",
         "product_col": "المنتج",
         "count_col": "عدد المشتريات",
-        "spent_col": "إجمالي الإنفاق"
+        "spent_col": "إجمالي الإنفاق",
+
+        "ai_analysis": "🤖 تحليل الإنفاق بواسطة Gemini",
+        "ai_help": "دع Gemini يشرح أنماط إنفاقك ويقترح طرقاً عملية لإدارة المصروفات.",
+        "ai_button": "✨ حلل إنفاقي",
+        "ai_loading": "يقوم Gemini بتحليل ملخصات إنفاقك...",
+        "ai_error": "تعذر إنشاء التحليل.",
+        "ai_note": "يعتمد هذا التحليل على المصروفات المسجلة وليس على ميزانية شخصية."
     }
 }
+
 
 # -----------------------------
 # APP PASSWORD
@@ -241,6 +254,7 @@ if not st.session_state["authenticated"]:
 
     st.stop()
 
+
 # -----------------------------
 # SUPABASE CONNECTION
 # -----------------------------
@@ -251,12 +265,14 @@ def get_supabase_client():
         st.secrets["SUPABASE_KEY"]
     )
 
+
 try:
     supabase = get_supabase_client()
 except Exception as error:
     st.error("Could not connect to the database.")
     st.caption(str(error))
     st.stop()
+
 
 # -----------------------------
 # LANGUAGE SELECTOR
@@ -288,6 +304,7 @@ if language == "Arabic":
 
 st.title(T["title"])
 st.caption(T["subtitle"])
+
 
 # -----------------------------
 # DATABASE FUNCTIONS
@@ -495,6 +512,60 @@ def read_receipt(uploaded_file):
         raise ValueError("No valid item list was returned.")
 
     return result
+
+
+# -----------------------------
+# GEMINI SPENDING ANALYSIS
+# -----------------------------
+def generate_spending_analysis(summary):
+
+    client = genai.Client(
+        api_key=st.secrets["GEMINI_API_KEY"]
+    )
+
+    prompt = f"""
+    You are a helpful and practical household spending analyst.
+
+    Analyse the following household spending summary:
+
+    {json.dumps(summary, ensure_ascii=False, indent=2)}
+
+    Your tasks:
+
+    1. Explain the most important spending patterns.
+    2. Identify categories that deserve attention.
+    3. Explain which products contribute most to spending.
+    4. Suggest realistic ways to manage household expenses.
+    5. Highlight repeated purchases only when relevant.
+
+    IMPORTANT RULES:
+
+    - Never assume that expensive means unnecessary.
+    - Never call something overspending without a budget
+      or a meaningful comparison.
+    - Do not invent prices, transactions or spending habits.
+    - Do not combine different currencies.
+    - Clearly distinguish observations from suggestions.
+    - Be practical, friendly and concise.
+    - Use the same language as the supplied language field.
+    - Mention when the available data is limited.
+    - Do not claim that a purchase is unnecessary without evidence.
+
+    Format your response with clear headings and bullet points.
+    """
+
+    response = client.models.generate_content(
+        model=MODEL_NAME,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            temperature=0.3
+        )
+    )
+
+    if not response.text:
+        raise ValueError("Gemini returned an empty analysis.")
+
+    return response.text
 
 
 # -----------------------------
@@ -817,6 +888,7 @@ except Exception as error:
     st.caption(str(error))
     st.stop()
 
+
 if df.empty:
 
     st.info(T["empty"])
@@ -918,7 +990,9 @@ else:
 
         else:
 
-            # Highest spending category
+            # -----------------------------
+            # HIGHEST SPENDING CATEGORY
+            # -----------------------------
             st.subheader(T["insight_category"])
 
             category_data = (
@@ -944,6 +1018,7 @@ else:
 
                     total_for_currency = curr_categories["amount"].sum()
                     top_category = curr_categories.iloc[0]
+
                     share = (
                         top_category["amount"] / total_for_currency * 100
                         if total_for_currency > 0 else 0
@@ -957,7 +1032,9 @@ else:
 
             st.divider()
 
-            # Top 5 products
+            # -----------------------------
+            # TOP 5 PRODUCTS
+            # -----------------------------
             st.subheader(T["insight_products"])
 
             product_data = (
@@ -1015,7 +1092,9 @@ else:
 
             st.divider()
 
-            # Frequently purchased products
+            # -----------------------------
+            # FREQUENTLY PURCHASED PRODUCTS
+            # -----------------------------
             st.subheader(T["insight_frequent"])
 
             frequent_data = (
@@ -1074,7 +1153,9 @@ else:
 
             st.divider()
 
-            # Spending observations
+            # -----------------------------
+            # SPENDING OBSERVATIONS
+            # -----------------------------
             st.subheader(T["insight_alerts"])
 
             observations_found = False
@@ -1095,6 +1176,7 @@ else:
                     if total_spending > 0:
 
                         top_category = curr_categories.iloc[0]
+
                         share = (
                             top_category["amount"] /
                             total_spending * 100
@@ -1129,6 +1211,79 @@ else:
 
             if not observations_found:
                 st.success(T["no_alerts"])
+
+
+            # -----------------------------
+            # GEMINI SPENDING EXPLANATION
+            # -----------------------------
+            st.divider()
+            st.subheader(T["ai_analysis"])
+            st.caption(T["ai_help"])
+            st.caption(T["ai_note"])
+
+            if st.button(
+                T["ai_button"],
+                key="gemini_analysis"
+            ):
+
+                category_summary = (
+                    category_data
+                    .groupby(["currency", "category"])["amount"]
+                    .sum()
+                    .reset_index()
+                    .to_dict(orient="records")
+                )
+
+                top_product_summary = (
+                    product_data
+                    .sort_values(
+                        "amount",
+                        ascending=False
+                    )
+                    .groupby("currency")
+                    .head(5)
+                    .to_dict(orient="records")
+                )
+
+                frequent_summary = (
+                    frequent_data.to_dict(orient="records")
+                )
+
+                analysis_summary = {
+                    "language": language,
+                    "analysis_period": period_choice,
+                    "number_of_expenses": int(len(insight_df)),
+                    "category_spending": category_summary,
+                    "top_products": top_product_summary,
+                    "frequently_purchased_products": frequent_summary
+                }
+
+                try:
+                    with st.spinner(T["ai_loading"]):
+
+                        explanation = generate_spending_analysis(
+                            analysis_summary
+                        )
+
+                    st.session_state["gemini_spending_result"] = (
+                        explanation
+                    )
+
+                    st.session_state["gemini_spending_language"] = (
+                        language
+                    )
+
+                except Exception as error:
+                    st.error(T["ai_error"])
+                    st.caption(str(error))
+
+            if (
+                st.session_state.get("gemini_spending_result")
+                and st.session_state.get("gemini_spending_language") == language
+            ):
+                st.markdown(
+                    st.session_state["gemini_spending_result"]
+                )
 
         st.divider()
 
