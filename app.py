@@ -1,12 +1,12 @@
 
 import streamlit as st
 import pandas as pd
-import sqlite3
 import plotly.express as px
 import json
 import tempfile
 import os
 from datetime import date
+from supabase import create_client
 from google import genai
 from google.genai import types
 
@@ -19,7 +19,6 @@ st.set_page_config(
     layout="wide"
 )
 
-DB_NAME = "spendsense.db"
 MODEL_NAME = "gemini-3.8-flash"
 
 PASTEL_COLORS = [
@@ -31,15 +30,9 @@ PASTEL_COLORS = [
 CURRENCIES = ["SAR", "PKR", "USD", "AED", "EUR", "GBP"]
 
 CATEGORIES = [
-    "Groceries",
-    "Household",
-    "Personal Care",
-    "Clothing",
-    "Electronics",
-    "Transport",
-    "Bills",
-    "Medicine",
-    "Other"
+    "Groceries", "Household", "Personal Care",
+    "Clothing", "Electronics", "Transport",
+    "Bills", "Medicine", "Other"
 ]
 
 CATEGORY_AR = {
@@ -60,7 +53,6 @@ TEXT = {
         "subtitle": "Your smart household expense tracker",
         "language": "App language",
         "add": "➕ Add a New Expense",
-        "item": "Product name",
         "arabic_name": "Arabic product name",
         "english_name": "English product name",
         "amount": "Amount",
@@ -113,7 +105,6 @@ TEXT = {
         "subtitle": "متتبع ذكي لمصروفات المنزل",
         "language": "لغة التطبيق",
         "add": "➕ إضافة مصروف جديد",
-        "item": "اسم المنتج",
         "arabic_name": "اسم المنتج بالعربية",
         "english_name": "اسم المنتج بالإنجليزية",
         "amount": "المبلغ",
@@ -164,6 +155,47 @@ TEXT = {
 }
 
 # -----------------------------
+# APP PASSWORD
+# -----------------------------
+if "authenticated" not in st.session_state:
+    st.session_state["authenticated"] = False
+
+if not st.session_state["authenticated"]:
+    st.title("🔐 SpendSense AI")
+    st.write("Enter your private app password to continue.")
+
+    entered_password = st.text_input(
+        "App password",
+        type="password"
+    )
+
+    if st.button("Unlock SpendSense"):
+        if entered_password == st.secrets["APP_PASSWORD"]:
+            st.session_state["authenticated"] = True
+            st.rerun()
+        else:
+            st.error("Incorrect password. Please try again.")
+
+    st.stop()
+
+# -----------------------------
+# SUPABASE CONNECTION
+# -----------------------------
+@st.cache_resource
+def get_supabase_client():
+    return create_client(
+        st.secrets["SUPABASE_URL"],
+        st.secrets["SUPABASE_KEY"]
+    )
+
+try:
+    supabase = get_supabase_client()
+except Exception as error:
+    st.error("Could not connect to the database.")
+    st.caption(str(error))
+    st.stop()
+
+# -----------------------------
 # LANGUAGE SELECTOR
 # -----------------------------
 if "app_language" not in st.session_state:
@@ -178,7 +210,6 @@ language = st.selectbox(
 
 T = TEXT[language]
 
-# Right-to-left layout for Arabic
 if language == "Arabic":
     st.markdown("""
         <style>
@@ -195,51 +226,9 @@ if language == "Arabic":
 st.title(T["title"])
 st.caption(T["subtitle"])
 
-
 # -----------------------------
-# DATABASE AND SAFE MIGRATION
+# DATABASE FUNCTIONS
 # -----------------------------
-def create_database():
-    conn = sqlite3.connect(DB_NAME)
-
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS expenses (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            item TEXT,
-            amount REAL,
-            currency TEXT,
-            category TEXT,
-            expense_date TEXT
-        )
-    """)
-
-    columns = [
-        row[1] for row in
-        conn.execute("PRAGMA table_info(expenses)").fetchall()
-    ]
-
-    if "item_ar" not in columns:
-        conn.execute(
-            "ALTER TABLE expenses ADD COLUMN item_ar TEXT"
-        )
-
-    if "item_en" not in columns:
-        conn.execute(
-            "ALTER TABLE expenses ADD COLUMN item_en TEXT"
-        )
-
-    # Preserve all previous entries.
-    # Old product names were stored in the item column.
-    conn.execute("""
-        UPDATE expenses
-        SET item_en = item
-        WHERE item_en IS NULL OR item_en = ''
-    """)
-
-    conn.commit()
-    conn.close()
-
-
 def add_expense(
     item_ar,
     item_en,
@@ -248,46 +237,45 @@ def add_expense(
     category,
     expense_date
 ):
-    conn = sqlite3.connect(DB_NAME)
-
     legacy_name = item_en if item_en else item_ar
 
-    conn.execute("""
-        INSERT INTO expenses
-        (item, item_ar, item_en, amount, currency,
-         category, expense_date)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-    """, (
-        legacy_name,
-        item_ar,
-        item_en,
-        amount,
-        currency,
-        category,
-        str(expense_date)
-    ))
+    record = {
+        "item": legacy_name,
+        "item_ar": item_ar,
+        "item_en": item_en,
+        "amount": float(amount),
+        "currency": currency,
+        "category": category,
+        "expense_date": str(expense_date)
+    }
 
-    conn.commit()
-    conn.close()
+    response = supabase.table("expenses").insert(record).execute()
+    return response
 
 
 def get_expenses():
-    conn = sqlite3.connect(DB_NAME)
-
-    df = pd.read_sql_query(
-        "SELECT * FROM expenses ORDER BY expense_date DESC, id DESC",
-        conn
+    response = (
+        supabase.table("expenses")
+        .select("*")
+        .order("expense_date", desc=True)
+        .order("id", desc=True)
+        .execute()
     )
 
-    conn.close()
-    return df
+    columns = [
+        "id", "item", "item_ar", "item_en",
+        "amount", "currency", "category",
+        "expense_date", "created_at"
+    ]
 
+    if not response.data:
+        return pd.DataFrame(columns=columns)
 
-create_database()
+    return pd.DataFrame(response.data)
 
 
 # -----------------------------
-# CATEGORY DISPLAY HELPERS
+# CATEGORY HELPERS
 # -----------------------------
 def display_category(category):
     if language == "Arabic":
@@ -309,7 +297,6 @@ def category_from_display(category):
 DISPLAY_CATEGORIES = [
     display_category(category) for category in CATEGORIES
 ]
-
 
 # -----------------------------
 # GEMINI RECEIPT READER
@@ -489,17 +476,22 @@ with st.form("expense_form", clear_on_submit=True):
 
         if item_ar.strip() or item_en.strip():
 
-            add_expense(
-                item_ar.strip(),
-                item_en.strip(),
-                amount,
-                currency,
-                category_from_display(category_display),
-                expense_date
-            )
+            try:
+                add_expense(
+                    item_ar.strip(),
+                    item_en.strip(),
+                    amount,
+                    currency,
+                    category_from_display(category_display),
+                    expense_date
+                )
 
-            st.success(T["saved"])
-            st.rerun()
+                st.success(T["saved"])
+                st.rerun()
+
+            except Exception as error:
+                st.error("Could not save this expense.")
+                st.caption(str(error))
 
         else:
             st.warning(T["enter_item"])
@@ -519,7 +511,7 @@ uploaded_file = st.file_uploader(
 
 if uploaded_file is not None:
 
-    st.caption(f"{uploaded_file.name}")
+    st.caption(uploaded_file.name)
 
     if uploaded_file.size > 15 * 1024 * 1024:
 
@@ -693,55 +685,60 @@ if "receipt_items" in st.session_state:
 
         saved_count = 0
 
-        for _, row in edited_items.iterrows():
+        try:
+            for _, row in edited_items.iterrows():
 
-            name_ar = str(
-                row[T["arabic_col"]]
-            ).strip()
+                name_ar = str(
+                    row[T["arabic_col"]]
+                ).strip()
 
-            name_en = str(
-                row[T["english_col"]]
-            ).strip()
+                name_en = str(
+                    row[T["english_col"]]
+                ).strip()
 
-            try:
-                price = float(row[T["amount_col"]])
-            except (ValueError, TypeError):
-                continue
+                try:
+                    price = float(row[T["amount_col"]])
+                except (ValueError, TypeError):
+                    continue
 
-            category = category_from_display(
-                str(row[T["category_col"]])
-            )
-
-            if (name_ar or name_en) and price > 0:
-
-                add_expense(
-                    name_ar,
-                    name_en,
-                    price,
-                    receipt_currency,
-                    category,
-                    receipt_date
+                category = category_from_display(
+                    str(row[T["category_col"]])
                 )
 
-                saved_count += 1
+                if (name_ar or name_en) and price > 0:
 
-        if saved_count > 0:
+                    add_expense(
+                        name_ar,
+                        name_en,
+                        price,
+                        receipt_currency,
+                        category,
+                        receipt_date
+                    )
 
-            del st.session_state["receipt_items"]
+                    saved_count += 1
 
-            st.session_state.pop(
-                "receipt_editor",
-                None
-            )
+            if saved_count > 0:
 
-            st.success(
-                f'{T["saved_count"]} {saved_count} {T["expenses"]}'
-            )
+                del st.session_state["receipt_items"]
 
-            st.rerun()
+                st.session_state.pop(
+                    "receipt_editor",
+                    None
+                )
 
-        else:
-            st.warning(T["no_valid"])
+                st.success(
+                    f'{T["saved_count"]} {saved_count} {T["expenses"]}'
+                )
+
+                st.rerun()
+
+            else:
+                st.warning(T["no_valid"])
+
+        except Exception as error:
+            st.error("There was a problem saving the receipt.")
+            st.caption(str(error))
 
 
 # -----------------------------
@@ -750,7 +747,12 @@ if "receipt_items" in st.session_state:
 st.divider()
 st.header(T["dashboard"])
 
-df = get_expenses()
+try:
+    df = get_expenses()
+except Exception as error:
+    st.error("Could not load your expenses from Supabase.")
+    st.caption(str(error))
+    st.stop()
 
 if df.empty:
 
@@ -778,7 +780,6 @@ else:
             df["currency"].dropna().unique()
         )
 
-        # Select product name based on app language
         if language == "Arabic":
             df["display_item"] = (
                 df["item_ar"].fillna("").replace("", pd.NA)
@@ -795,9 +796,7 @@ else:
         # TOTALS
         st.subheader(T["total"])
 
-        metric_cols = st.columns(
-            min(len(currencies), 3)
-        )
+        metric_cols = st.columns(min(len(currencies), 3))
 
         for index, curr in enumerate(currencies):
 
@@ -807,7 +806,6 @@ else:
             ].sum()
 
             with metric_cols[index % len(metric_cols)]:
-
                 st.metric(
                     f'{T["total"]} ({curr})',
                     f"{total:,.2f} {curr}"
@@ -820,9 +818,7 @@ else:
 
         for curr in currencies:
 
-            currency_df = df[
-                df["currency"] == curr
-            ]
+            currency_df = df[df["currency"] == curr]
 
             item_totals = (
                 currency_df.groupby(
@@ -876,9 +872,7 @@ else:
             )
 
             category_totals["display_category"] = (
-                category_totals["category"].apply(
-                    display_category
-                )
+                category_totals["category"].apply(display_category)
             )
 
             if len(category_totals) > 1:
@@ -938,14 +932,8 @@ else:
                 )
 
                 fig.update_traces(
-                    line=dict(
-                        color="#8EAD85",
-                        width=3
-                    ),
-                    marker=dict(
-                        color="#E8AEB7",
-                        size=10
-                    )
+                    line=dict(color="#8EAD85", width=3),
+                    marker=dict(color="#E8AEB7", size=10)
                 )
 
                 fig.update_layout(
@@ -969,8 +957,7 @@ else:
         history = df.copy()
 
         history["expense_date"] = (
-            history["expense_date"]
-            .dt.strftime("%d %b %Y")
+            history["expense_date"].dt.strftime("%d %b %Y")
         )
 
         history["display_category"] = (
@@ -1000,7 +987,6 @@ else:
             use_container_width=True,
             hide_index=True
         )
-
 
 st.divider()
 st.caption(T["footer"])
