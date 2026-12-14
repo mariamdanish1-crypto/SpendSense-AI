@@ -98,8 +98,40 @@ TEXT = {
         "products": "products!",
         "footer": "SpendSense AI | Household Expense Tracker 🌸",
         "arabic_col": "Arabic Name",
-        "english_col": "English Name"
+        "english_col": "English Name",
+
+        # Spending insights
+        "insights": "🧠 Smart Spending Insights",
+        "insights_help": "Discover patterns in your household spending.",
+        "period": "Analysis period",
+        "all_time": "All time",
+        "custom": "Custom date range",
+        "start_date": "Start date",
+        "end_date": "End date",
+        "no_insights": "No expenses found in this date range.",
+        "insight_category": "🏆 Highest spending category",
+        "insight_products": "💸 Top 5 products by spending",
+        "insight_frequent": "🔁 Frequently purchased products",
+        "insight_alerts": "🚦 Spending observations",
+        "no_category": "No category information available.",
+        "no_products": "No product information available.",
+        "no_frequent": "No products have been purchased repeatedly in this period.",
+        "no_alerts": "No notable spending patterns detected yet.",
+        "share": "of spending",
+        "purchases": "purchases",
+        "times": "times",
+        "concentration": "Spending is concentrated in",
+        "concentration_detail": "accounts for",
+        "repeat_alert": "You purchased",
+        "repeat_detail": "at least 3 times in this period.",
+        "currency_note": "Each currency is analysed separately. Different currencies are never added together.",
+        "category_col_insight": "Category",
+        "share_col": "Share",
+        "product_col": "Product",
+        "count_col": "Purchase count",
+        "spent_col": "Total spent"
     },
+
     "Arabic": {
         "title": "💰 سبيند سينس AI",
         "subtitle": "متتبع ذكي لمصروفات المنزل",
@@ -118,7 +150,7 @@ TEXT = {
         "scanner_help": "ارفع فاتورة بالعربية أو الإنجليزية. سيستخرج Gemini أسماء المنتجات والأسعار والفئات باللغتين.",
         "choose": "اختر فاتورة",
         "scan": "✨ فحص الفاتورة باستخدام Gemini",
-        "reading": "يقوم Gemini بقراءة الفاتورة وترجمتها...",
+        "reading": "يقوم Gemini بقراءة فاتورتك وترجمتها...",
         "failed": "فشل فحص الفاتورة.",
         "review": "📝 مراجعة الفاتورة",
         "review_help": "راجع أسماء المنتجات باللغتين والأسعار والفئات قبل الحفظ.",
@@ -150,7 +182,38 @@ TEXT = {
         "products": "منتجات!",
         "footer": "سبيند سينس AI | متتبع مصروفات المنزل 🌸",
         "arabic_col": "الاسم بالعربية",
-        "english_col": "الاسم بالإنجليزية"
+        "english_col": "الاسم بالإنجليزية",
+
+        # Spending insights
+        "insights": "🧠 تحليلات الإنفاق الذكية",
+        "insights_help": "اكتشف أنماط الإنفاق في منزلك.",
+        "period": "فترة التحليل",
+        "all_time": "كل الفترات",
+        "custom": "فترة زمنية مخصصة",
+        "start_date": "تاريخ البداية",
+        "end_date": "تاريخ النهاية",
+        "no_insights": "لا توجد مصروفات في هذه الفترة.",
+        "insight_category": "🏆 الفئة الأعلى إنفاقاً",
+        "insight_products": "💸 أعلى 5 منتجات من حيث الإنفاق",
+        "insight_frequent": "🔁 المنتجات الأكثر تكراراً",
+        "insight_alerts": "🚦 ملاحظات الإنفاق",
+        "no_category": "لا توجد معلومات عن الفئات.",
+        "no_products": "لا توجد معلومات عن المنتجات.",
+        "no_frequent": "لا توجد منتجات تم شراؤها بشكل متكرر خلال هذه الفترة.",
+        "no_alerts": "لم يتم اكتشاف أنماط ملحوظة حتى الآن.",
+        "share": "من الإنفاق",
+        "purchases": "مشتريات",
+        "times": "مرات",
+        "concentration": "يتركز الإنفاق في فئة",
+        "concentration_detail": "تمثل",
+        "repeat_alert": "لقد اشتريت",
+        "repeat_detail": "3 مرات أو أكثر خلال هذه الفترة.",
+        "currency_note": "يتم تحليل كل عملة بشكل منفصل ولا يتم جمع العملات المختلفة معاً.",
+        "category_col_insight": "الفئة",
+        "share_col": "النسبة",
+        "product_col": "المنتج",
+        "count_col": "عدد المشتريات",
+        "spent_col": "إجمالي الإنفاق"
     }
 }
 
@@ -249,8 +312,7 @@ def add_expense(
         "expense_date": str(expense_date)
     }
 
-    response = supabase.table("expenses").insert(record).execute()
-    return response
+    return supabase.table("expenses").insert(record).execute()
 
 
 def get_expenses():
@@ -297,6 +359,7 @@ def category_from_display(category):
 DISPLAY_CATEGORIES = [
     display_category(category) for category in CATEGORIES
 ]
+
 
 # -----------------------------
 # GEMINI RECEIPT READER
@@ -742,7 +805,7 @@ if "receipt_items" in st.session_state:
 
 
 # -----------------------------
-# EXPENSE DASHBOARD
+# LOAD EXPENSES
 # -----------------------------
 st.divider()
 st.header(T["dashboard"])
@@ -776,10 +839,6 @@ else:
 
     if not df.empty:
 
-        currencies = sorted(
-            df["currency"].dropna().unique()
-        )
-
         if language == "Arabic":
             df["display_item"] = (
                 df["item_ar"].fillna("").replace("", pd.NA)
@@ -793,7 +852,289 @@ else:
                 .fillna(df["item"])
             )
 
+        df["display_item"] = (
+            df["display_item"].fillna("Unknown")
+        )
+
+        currencies = sorted(
+            df["currency"].dropna().unique()
+        )
+
+        # -----------------------------
+        # SMART SPENDING INSIGHTS
+        # -----------------------------
+        st.divider()
+        st.header(T["insights"])
+        st.caption(T["insights_help"])
+
+        period_choice = st.selectbox(
+            T["period"],
+            [T["all_time"], T["custom"]],
+            key="insights_period"
+        )
+
+        if period_choice == T["custom"]:
+
+            min_date = df["expense_date"].min().date()
+            max_date = df["expense_date"].max().date()
+
+            date_col1, date_col2 = st.columns(2)
+
+            with date_col1:
+                start_date = st.date_input(
+                    T["start_date"],
+                    value=min_date,
+                    min_value=min_date,
+                    max_value=max_date,
+                    key="insights_start"
+                )
+
+            with date_col2:
+                end_date = st.date_input(
+                    T["end_date"],
+                    value=max_date,
+                    min_value=min_date,
+                    max_value=max_date,
+                    key="insights_end"
+                )
+
+            if start_date > end_date:
+                st.warning("Start date cannot be after end date.")
+                insight_df = df.iloc[0:0].copy()
+            else:
+                insight_df = df[
+                    (df["expense_date"].dt.date >= start_date) &
+                    (df["expense_date"].dt.date <= end_date)
+                ].copy()
+
+        else:
+            insight_df = df.copy()
+
+        st.caption(T["currency_note"])
+
+        if insight_df.empty:
+
+            st.info(T["no_insights"])
+
+        else:
+
+            # Highest spending category
+            st.subheader(T["insight_category"])
+
+            category_data = (
+                insight_df.dropna(subset=["category"])
+                .groupby(
+                    ["currency", "category"],
+                    as_index=False
+                )["amount"]
+                .sum()
+            )
+
+            if category_data.empty:
+                st.info(T["no_category"])
+            else:
+                for curr in sorted(category_data["currency"].unique()):
+
+                    curr_categories = category_data[
+                        category_data["currency"] == curr
+                    ].sort_values(
+                        "amount",
+                        ascending=False
+                    )
+
+                    total_for_currency = curr_categories["amount"].sum()
+                    top_category = curr_categories.iloc[0]
+                    share = (
+                        top_category["amount"] / total_for_currency * 100
+                        if total_for_currency > 0 else 0
+                    )
+
+                    st.metric(
+                        f'{display_category(top_category["category"])} ({curr})',
+                        f'{top_category["amount"]:,.2f} {curr}',
+                        f'{share:.1f}% {T["share"]}'
+                    )
+
+            st.divider()
+
+            # Top 5 products
+            st.subheader(T["insight_products"])
+
+            product_data = (
+                insight_df.groupby(
+                    ["currency", "display_item"],
+                    as_index=False
+                )
+                .agg(
+                    amount=("amount", "sum"),
+                    count=("id", "count")
+                )
+            )
+
+            if product_data.empty:
+                st.info(T["no_products"])
+            else:
+                for curr in sorted(product_data["currency"].unique()):
+
+                    st.markdown(f"**{curr}**")
+
+                    top_products = (
+                        product_data[
+                            product_data["currency"] == curr
+                        ]
+                        .sort_values(
+                            "amount",
+                            ascending=False
+                        )
+                        .head(5)
+                        .rename(
+                            columns={
+                                "display_item": T["product_col"],
+                                "amount": T["spent_col"],
+                                "count": T["count_col"]
+                            }
+                        )
+                    )
+
+                    top_products[T["spent_col"]] = (
+                        top_products[T["spent_col"]]
+                        .map(lambda x: f"{x:,.2f} {curr}")
+                    )
+
+                    st.dataframe(
+                        top_products[
+                            [
+                                T["product_col"],
+                                T["spent_col"],
+                                T["count_col"]
+                            ]
+                        ],
+                        use_container_width=True,
+                        hide_index=True
+                    )
+
+            st.divider()
+
+            # Frequently purchased products
+            st.subheader(T["insight_frequent"])
+
+            frequent_data = (
+                insight_df.groupby(
+                    ["currency", "display_item"],
+                    as_index=False
+                )
+                .agg(
+                    count=("id", "count"),
+                    amount=("amount", "sum")
+                )
+            )
+
+            frequent_data = frequent_data[
+                frequent_data["count"] >= 2
+            ].sort_values(
+                ["currency", "count"],
+                ascending=[True, False]
+            )
+
+            if frequent_data.empty:
+                st.info(T["no_frequent"])
+            else:
+                for curr in sorted(frequent_data["currency"].unique()):
+
+                    st.markdown(f"**{curr}**")
+
+                    frequent_currency = frequent_data[
+                        frequent_data["currency"] == curr
+                    ].copy()
+
+                    frequent_currency = frequent_currency.rename(
+                        columns={
+                            "display_item": T["product_col"],
+                            "count": T["count_col"],
+                            "amount": T["spent_col"]
+                        }
+                    )
+
+                    frequent_currency[T["spent_col"]] = (
+                        frequent_currency[T["spent_col"]]
+                        .map(lambda x: f"{x:,.2f} {curr}")
+                    )
+
+                    st.dataframe(
+                        frequent_currency[
+                            [
+                                T["product_col"],
+                                T["count_col"],
+                                T["spent_col"]
+                            ]
+                        ],
+                        use_container_width=True,
+                        hide_index=True
+                    )
+
+            st.divider()
+
+            # Spending observations
+            st.subheader(T["insight_alerts"])
+
+            observations_found = False
+
+            if not category_data.empty:
+
+                for curr in sorted(category_data["currency"].unique()):
+
+                    curr_categories = category_data[
+                        category_data["currency"] == curr
+                    ].sort_values(
+                        "amount",
+                        ascending=False
+                    )
+
+                    total_spending = curr_categories["amount"].sum()
+
+                    if total_spending > 0:
+
+                        top_category = curr_categories.iloc[0]
+                        share = (
+                            top_category["amount"] /
+                            total_spending * 100
+                        )
+
+                        if share >= 50:
+
+                            observations_found = True
+
+                            st.info(
+                                f'📌 {T["concentration"]} '
+                                f'**{display_category(top_category["category"])}** '
+                                f'({curr}). {T["concentration_detail"]} '
+                                f'**{share:.1f}%** {T["share"]}.'
+                            )
+
+            repeated_products = frequent_data[
+                frequent_data["count"] >= 3
+            ]
+
+            for _, product in repeated_products.iterrows():
+
+                observations_found = True
+
+                st.info(
+                    f'🔁 {T["repeat_alert"]} '
+                    f'**{product["display_item"]}** '
+                    f'{product["count"]} {T["times"]}. '
+                    f'{T["repeat_detail"]} '
+                    f'({product["currency"]})'
+                )
+
+            if not observations_found:
+                st.success(T["no_alerts"])
+
+        st.divider()
+
+        # -----------------------------
         # TOTALS
+        # -----------------------------
         st.subheader(T["total"])
 
         metric_cols = st.columns(min(len(currencies), 3))
@@ -813,7 +1154,9 @@ else:
 
         st.divider()
 
+        # -----------------------------
         # SPENDING BY ITEM
+        # -----------------------------
         st.subheader(T["items"])
 
         for curr in currencies:
@@ -860,7 +1203,9 @@ else:
 
         st.divider()
 
+        # -----------------------------
         # CATEGORY BREAKDOWN
+        # -----------------------------
         st.subheader(T["category_breakdown"])
 
         for curr in currencies:
@@ -895,7 +1240,7 @@ else:
                     use_container_width=True
                 )
 
-            else:
+            elif len(category_totals) == 1:
 
                 st.info(
                     f'{T["all_under"]} '
@@ -904,7 +1249,9 @@ else:
 
         st.divider()
 
+        # -----------------------------
         # MONTHLY TREND
+        # -----------------------------
         st.subheader(T["monthly"])
 
         df["month"] = (
@@ -951,7 +1298,9 @@ else:
 
         st.divider()
 
+        # -----------------------------
         # TRANSACTION HISTORY
+        # -----------------------------
         st.subheader(T["history"])
 
         history = df.copy()
