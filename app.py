@@ -19,6 +19,9 @@ st.set_page_config(
     layout="wide"
 )
 
+DB_NAME = "spendsense.db"
+MODEL_NAME = "gemini-3.8-flash"
+
 PASTEL_COLORS = [
     "#A8C3A0", "#E8AEB7", "#B9AEDC",
     "#F4C6A6", "#F2D98D", "#B5D8C0",
@@ -39,15 +42,162 @@ CATEGORIES = [
     "Other"
 ]
 
-DB_NAME = "spendsense.db"
-MODEL_NAME = "gemini-3.8-flash"
+CATEGORY_AR = {
+    "Groceries": "البقالة",
+    "Household": "مستلزمات المنزل",
+    "Personal Care": "العناية الشخصية",
+    "Clothing": "الملابس",
+    "Electronics": "الإلكترونيات",
+    "Transport": "المواصلات",
+    "Bills": "الفواتير",
+    "Medicine": "الأدوية",
+    "Other": "أخرى"
+}
 
-st.title("💰 SpendSense AI")
-st.caption("Your smart household expense tracker")
+TEXT = {
+    "English": {
+        "title": "💰 SpendSense AI",
+        "subtitle": "Your smart household expense tracker",
+        "language": "App language",
+        "add": "➕ Add a New Expense",
+        "item": "Product name",
+        "arabic_name": "Arabic product name",
+        "english_name": "English product name",
+        "amount": "Amount",
+        "currency": "Currency",
+        "category": "Category",
+        "date": "Date",
+        "save": "Save Expense",
+        "saved": "Expense saved successfully!",
+        "enter_item": "Please enter a product name.",
+        "scanner": "📸 AI Receipt Scanner",
+        "scanner_help": "Upload a receipt in Arabic or English. Gemini will extract both product names, prices and categories.",
+        "choose": "Choose a receipt",
+        "scan": "✨ Scan Receipt with Gemini",
+        "reading": "Gemini is reading and translating your receipt...",
+        "failed": "Receipt scanning failed.",
+        "review": "📝 Review Your Receipt",
+        "review_help": "Check both product names, prices and categories before saving.",
+        "store": "Store",
+        "receipt_date": "Receipt date",
+        "receipt_currency": "Receipt currency",
+        "confirm": "✅ Confirm & Save Expenses",
+        "check": "Please check all product names and prices before confirming.",
+        "saved_count": "Successfully saved",
+        "expenses": "expenses!",
+        "no_valid": "No valid expenses to save.",
+        "dashboard": "📊 Expense Dashboard",
+        "empty": "No expenses recorded yet.",
+        "total": "💵 Total Spending",
+        "items": "🛒 Spending by Item",
+        "category_breakdown": "📂 Category Breakdown",
+        "monthly": "📅 Monthly Spending Trend",
+        "history": "📜 Transaction History",
+        "all_under": "All spending is currently under",
+        "trend_info": "Monthly trend will appear after you record expenses in two or more months.",
+        "date_col": "Date",
+        "item_col": "Item",
+        "amount_col": "Amount",
+        "currency_col": "Currency",
+        "category_col": "Category",
+        "file_size": "Please upload a file smaller than 15 MB.",
+        "not_found": "Gemini could not find readable products. Try a clearer receipt.",
+        "found": "Found",
+        "products": "products!",
+        "footer": "SpendSense AI | Household Expense Tracker 🌸",
+        "arabic_col": "Arabic Name",
+        "english_col": "English Name"
+    },
+    "Arabic": {
+        "title": "💰 سبيند سينس AI",
+        "subtitle": "متتبع ذكي لمصروفات المنزل",
+        "language": "لغة التطبيق",
+        "add": "➕ إضافة مصروف جديد",
+        "item": "اسم المنتج",
+        "arabic_name": "اسم المنتج بالعربية",
+        "english_name": "اسم المنتج بالإنجليزية",
+        "amount": "المبلغ",
+        "currency": "العملة",
+        "category": "الفئة",
+        "date": "التاريخ",
+        "save": "حفظ المصروف",
+        "saved": "تم حفظ المصروف بنجاح!",
+        "enter_item": "يرجى إدخال اسم المنتج.",
+        "scanner": "📸 ماسح الفواتير الذكي",
+        "scanner_help": "ارفع فاتورة بالعربية أو الإنجليزية. سيستخرج Gemini أسماء المنتجات والأسعار والفئات باللغتين.",
+        "choose": "اختر فاتورة",
+        "scan": "✨ فحص الفاتورة باستخدام Gemini",
+        "reading": "يقوم Gemini بقراءة الفاتورة وترجمتها...",
+        "failed": "فشل فحص الفاتورة.",
+        "review": "📝 مراجعة الفاتورة",
+        "review_help": "راجع أسماء المنتجات باللغتين والأسعار والفئات قبل الحفظ.",
+        "store": "المتجر",
+        "receipt_date": "تاريخ الفاتورة",
+        "receipt_currency": "عملة الفاتورة",
+        "confirm": "✅ تأكيد وحفظ المصروفات",
+        "check": "يرجى مراجعة أسماء المنتجات والأسعار قبل التأكيد.",
+        "saved_count": "تم حفظ",
+        "expenses": "مصروفات بنجاح!",
+        "no_valid": "لا توجد مصروفات صالحة للحفظ.",
+        "dashboard": "📊 لوحة المصروفات",
+        "empty": "لا توجد مصروفات مسجلة حتى الآن.",
+        "total": "💵 إجمالي الإنفاق",
+        "items": "🛒 الإنفاق حسب المنتج",
+        "category_breakdown": "📂 توزيع المصروفات حسب الفئة",
+        "monthly": "📅 الإنفاق الشهري",
+        "history": "📜 سجل المعاملات",
+        "all_under": "جميع المصروفات حالياً ضمن فئة",
+        "trend_info": "سيظهر الاتجاه الشهري بعد تسجيل المصروفات في شهرين أو أكثر.",
+        "date_col": "التاريخ",
+        "item_col": "المنتج",
+        "amount_col": "المبلغ",
+        "currency_col": "العملة",
+        "category_col": "الفئة",
+        "file_size": "يرجى رفع ملف أصغر من 15 ميجابايت.",
+        "not_found": "لم يتم العثور على منتجات واضحة. جرب فاتورة أكثر وضوحاً.",
+        "found": "تم العثور على",
+        "products": "منتجات!",
+        "footer": "سبيند سينس AI | متتبع مصروفات المنزل 🌸",
+        "arabic_col": "الاسم بالعربية",
+        "english_col": "الاسم بالإنجليزية"
+    }
+}
+
+# -----------------------------
+# LANGUAGE SELECTOR
+# -----------------------------
+if "app_language" not in st.session_state:
+    st.session_state["app_language"] = "English"
+
+language = st.selectbox(
+    "🌐 Language / اللغة",
+    ["English", "Arabic"],
+    format_func=lambda x: "English" if x == "English" else "العربية",
+    key="app_language"
+)
+
+T = TEXT[language]
+
+# Right-to-left layout for Arabic
+if language == "Arabic":
+    st.markdown("""
+        <style>
+        .stApp {
+            direction: rtl;
+            text-align: right;
+        }
+        .stMarkdown, .stText, label, p, h1, h2, h3 {
+            text-align: right;
+        }
+        </style>
+    """, unsafe_allow_html=True)
+
+st.title(T["title"])
+st.caption(T["subtitle"])
 
 
 # -----------------------------
-# DATABASE
+# DATABASE AND SAFE MIGRATION
 # -----------------------------
 def create_database():
     conn = sqlite3.connect(DB_NAME)
@@ -63,19 +213,54 @@ def create_database():
         )
     """)
 
+    columns = [
+        row[1] for row in
+        conn.execute("PRAGMA table_info(expenses)").fetchall()
+    ]
+
+    if "item_ar" not in columns:
+        conn.execute(
+            "ALTER TABLE expenses ADD COLUMN item_ar TEXT"
+        )
+
+    if "item_en" not in columns:
+        conn.execute(
+            "ALTER TABLE expenses ADD COLUMN item_en TEXT"
+        )
+
+    # Preserve all previous entries.
+    # Old product names were stored in the item column.
+    conn.execute("""
+        UPDATE expenses
+        SET item_en = item
+        WHERE item_en IS NULL OR item_en = ''
+    """)
+
     conn.commit()
     conn.close()
 
 
-def add_expense(item, amount, currency, category, expense_date):
+def add_expense(
+    item_ar,
+    item_en,
+    amount,
+    currency,
+    category,
+    expense_date
+):
     conn = sqlite3.connect(DB_NAME)
+
+    legacy_name = item_en if item_en else item_ar
 
     conn.execute("""
         INSERT INTO expenses
-        (item, amount, currency, category, expense_date)
-        VALUES (?, ?, ?, ?, ?)
+        (item, item_ar, item_en, amount, currency,
+         category, expense_date)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     """, (
-        item,
+        legacy_name,
+        item_ar,
+        item_en,
         amount,
         currency,
         category,
@@ -102,6 +287,31 @@ create_database()
 
 
 # -----------------------------
+# CATEGORY DISPLAY HELPERS
+# -----------------------------
+def display_category(category):
+    if language == "Arabic":
+        return CATEGORY_AR.get(category, category)
+    return category
+
+
+def category_from_display(category):
+    if category in CATEGORIES:
+        return category
+
+    for english, arabic in CATEGORY_AR.items():
+        if category == arabic:
+            return english
+
+    return "Other"
+
+
+DISPLAY_CATEGORIES = [
+    display_category(category) for category in CATEGORIES
+]
+
+
+# -----------------------------
 # GEMINI RECEIPT READER
 # -----------------------------
 def read_receipt(uploaded_file):
@@ -111,49 +321,48 @@ def read_receipt(uploaded_file):
     )
 
     prompt = """
-    You are an expert receipt reader and expense categorization assistant.
+    You are an expert bilingual Arabic-English receipt reader.
 
-    Read this receipt carefully. It may contain Arabic, English,
-    or a mixture of both.
+    Read this receipt carefully. It may be written in Arabic,
+    English, or both.
 
-    IMPORTANT LANGUAGE INSTRUCTIONS:
-    1. Translate every Arabic product name into clear English.
-    2. Return all product names in English only.
-    3. Do not leave product names in Arabic.
-    4. Preserve recognizable brand names and product details.
-    5. If a product name is unclear, use the best careful
-       English interpretation. Do not invent details.
+    For EVERY purchased product, extract:
 
-    Extract:
-    - Store name
-    - Receipt date
-    - Currency
-    - Every purchased product
-    - Each product's individual final price
-    - A suitable category for each product
+    1. The original product name exactly as printed.
+    2. An accurate English translation.
+    3. The individual final price.
+    4. A suitable category.
 
-    Choose ONE category for each item from this list:
+    LANGUAGE RULES:
+    - If the receipt name is Arabic, preserve it in item_ar
+      and translate it into item_en.
+    - If the receipt name is English, preserve it in item_en
+      and translate it into Arabic in item_ar.
+    - Never invent a product name.
+    - Keep brand names recognizable.
+    - Do not leave both names empty.
 
+    CATEGORY OPTIONS:
     Groceries: Food, drinks, snacks, fruits, vegetables.
     Household: Cleaning products, detergents, tissues,
-               kitchen supplies, home supplies.
+               kitchen supplies and home supplies.
     Personal Care: Shampoo, soap, skincare, cosmetics,
-                   toothpaste, hygiene products.
-    Clothing: Clothes, shoes, bags, accessories.
+                   toothpaste and hygiene products.
+    Clothing: Clothes, shoes, bags and accessories.
     Electronics: Electronic devices and accessories.
-    Transport: Fuel, parking, transport-related purchases.
-    Bills: Utility or service payments.
+    Transport: Fuel, parking and transport purchases.
+    Bills: Utility and service payments.
     Medicine: Medicines and pharmacy health products.
-    Other: Anything that does not fit the categories above.
+    Other: Items that do not fit the above categories.
 
-    Do not categorize everything as Groceries.
-    Select the most appropriate category for each product.
+    Do not categorize every item as Groceries.
+    Choose the most suitable category for each product.
 
-    IMPORTANT PRICE INSTRUCTIONS:
-    - Extract the individual final price for each product.
-    - Amounts must be numbers, not strings.
+    PRICE RULES:
+    - Extract each product's individual final price.
+    - Amounts must be numbers.
     - Do not include subtotal, tax, discounts,
-      payment amounts, or grand total as separate products.
+      payment amounts or grand total as products.
     - Do not confuse quantities with prices.
     - Do not invent missing prices.
 
@@ -165,7 +374,8 @@ def read_receipt(uploaded_file):
       "currency": "SAR, PKR, USD, AED, EUR, GBP or UNKNOWN",
       "items": [
         {
-          "item": "English product name",
+          "item_ar": "اسم المنتج",
+          "item_en": "Product name",
           "amount": 0.00,
           "category": "Household"
         }
@@ -240,133 +450,128 @@ def read_receipt(uploaded_file):
 # -----------------------------
 # MANUAL EXPENSE ENTRY
 # -----------------------------
-st.header("➕ Add a New Expense")
+st.header(T["add"])
 
 with st.form("expense_form", clear_on_submit=True):
-
-    item = st.text_input(
-        "Item name",
-        placeholder="Example: Milk"
-    )
 
     col1, col2 = st.columns(2)
 
     with col1:
+        item_ar = st.text_input(T["arabic_name"])
+
         amount = st.number_input(
-            "Amount",
+            T["amount"],
             min_value=0.01,
             step=1.0
         )
 
         currency = st.selectbox(
-            "Currency",
+            T["currency"],
             CURRENCIES
         )
 
     with col2:
-        category = st.selectbox(
-            "Category",
-            CATEGORIES
+        item_en = st.text_input(T["english_name"])
+
+        category_display = st.selectbox(
+            T["category"],
+            DISPLAY_CATEGORIES
         )
 
         expense_date = st.date_input(
-            "Date",
+            T["date"],
             value=date.today()
         )
 
-    submitted = st.form_submit_button("Save Expense")
+    submitted = st.form_submit_button(T["save"])
 
     if submitted:
 
-        if item.strip():
+        if item_ar.strip() or item_en.strip():
 
             add_expense(
-                item.strip(),
+                item_ar.strip(),
+                item_en.strip(),
                 amount,
                 currency,
-                category,
+                category_from_display(category_display),
                 expense_date
             )
 
-            st.success("Expense saved successfully!")
+            st.success(T["saved"])
             st.rerun()
 
         else:
-            st.warning("Please enter an item name.")
+            st.warning(T["enter_item"])
 
 
 # -----------------------------
 # AI RECEIPT SCANNER
 # -----------------------------
 st.divider()
-st.header("📸 AI Receipt Scanner")
-
-st.write(
-    "Upload a supermarket or grocery receipt. "
-    "Gemini will translate Arabic product names into English, "
-    "extract prices, and suggest categories."
-)
+st.header(T["scanner"])
+st.write(T["scanner_help"])
 
 uploaded_file = st.file_uploader(
-    "Choose a receipt",
-    type=["jpg", "jpeg", "png", "pdf"],
-    help="Upload a clear receipt photo or PDF."
+    T["choose"],
+    type=["jpg", "jpeg", "png", "pdf"]
 )
 
 if uploaded_file is not None:
 
-    st.caption(f"Selected file: {uploaded_file.name}")
+    st.caption(f"{uploaded_file.name}")
 
     if uploaded_file.size > 15 * 1024 * 1024:
 
-        st.error("Please upload a file smaller than 15 MB.")
+        st.error(T["file_size"])
 
     else:
 
         if uploaded_file.type.startswith("image/"):
-
             st.image(
                 uploaded_file,
                 caption="Receipt preview",
                 use_container_width=True
             )
 
-        if st.button("✨ Scan Receipt with Gemini"):
+        if st.button(T["scan"]):
 
             try:
-                with st.spinner(
-                    "Gemini is translating and analyzing your receipt..."
-                ):
+                with st.spinner(T["reading"]):
 
                     result = read_receipt(uploaded_file)
 
-                items = result.get("items", [])
                 cleaned_items = []
 
-                for entry in items:
+                for entry in result.get("items", []):
 
                     try:
-                        name = str(
-                            entry.get("item", "")
+                        item_ar = str(
+                            entry.get("item_ar", "")
+                        ).strip()
+
+                        item_en = str(
+                            entry.get("item_en", "")
                         ).strip()
 
                         price = float(
                             entry.get("amount", 0)
                         )
 
-                        suggested_category = str(
+                        category = str(
                             entry.get("category", "Other")
                         ).strip()
 
-                        if suggested_category not in CATEGORIES:
-                            suggested_category = "Other"
+                        if category not in CATEGORIES:
+                            category = "Other"
 
-                        if name and price > 0:
+                        if (item_ar or item_en) and price > 0:
 
                             cleaned_items.append({
-                                "Item": name,
-                                "Amount": price,
-                                "Category": suggested_category
+                                T["arabic_col"]: item_ar,
+                                T["english_col"]: item_en,
+                                T["amount_col"]: price,
+                                T["category_col"]: display_category(category)
                             })
 
                     except (ValueError, TypeError):
@@ -374,14 +579,10 @@ if uploaded_file is not None:
 
                 if not cleaned_items:
 
-                    st.warning(
-                        "Gemini could not find readable products. "
-                        "Try a clearer receipt."
-                    )
+                    st.warning(T["not_found"])
 
                 else:
 
-                    # Reset previous editor state
                     st.session_state.pop(
                         "receipt_editor",
                         None
@@ -410,36 +611,32 @@ if uploaded_file is not None:
                     )
 
                     st.success(
-                        f"Found {len(cleaned_items)} products!"
+                        f'{T["found"]} {len(cleaned_items)} {T["products"]}'
                     )
 
             except Exception as error:
 
-                st.error("Receipt scanning failed.")
+                st.error(T["failed"])
                 st.caption(str(error))
 
 
 # -----------------------------
-# REVIEW EXTRACTED ITEMS
+# REVIEW RECEIPT
 # -----------------------------
 if "receipt_items" in st.session_state:
 
     st.divider()
-    st.subheader("📝 Review Your Receipt")
+    st.subheader(T["review"])
+    st.write(T["review_help"])
 
     st.write(
-        "Check the English product names, prices, and categories. "
-        "You can edit anything before saving."
-    )
-
-    st.write(
-        f"**Store:** {st.session_state.get('receipt_store', 'Unknown')}"
+        f'**{T["store"]}:** '
+        f'{st.session_state.get("receipt_store", "Unknown")}'
     )
 
     default_date = date.today()
 
     try:
-
         parsed_date = pd.to_datetime(
             st.session_state.get("receipt_date", ""),
             errors="coerce"
@@ -452,13 +649,13 @@ if "receipt_items" in st.session_state:
         pass
 
     receipt_date = st.date_input(
-        "Receipt date",
+        T["receipt_date"],
         value=default_date,
         key="review_receipt_date"
     )
 
     receipt_currency = st.selectbox(
-        "Receipt currency",
+        T["receipt_currency"],
         CURRENCIES,
         index=CURRENCIES.index(
             st.session_state.get("receipt_currency", "SAR")
@@ -472,64 +669,61 @@ if "receipt_items" in st.session_state:
         use_container_width=True,
         key="receipt_editor",
         column_config={
-
-            "Item": st.column_config.TextColumn(
-                "Product name (English)",
-                required=True
+            T["arabic_col"]: st.column_config.TextColumn(
+                T["arabic_col"]
             ),
-
-            "Amount": st.column_config.NumberColumn(
-                "Amount",
+            T["english_col"]: st.column_config.TextColumn(
+                T["english_col"]
+            ),
+            T["amount_col"]: st.column_config.NumberColumn(
+                T["amount_col"],
                 min_value=0.01,
-                format="%.2f",
-                required=True
+                format="%.2f"
             ),
-
-            "Category": st.column_config.SelectboxColumn(
-                "Category",
-                options=CATEGORIES,
-                required=True
+            T["category_col"]: st.column_config.SelectboxColumn(
+                T["category_col"],
+                options=DISPLAY_CATEGORIES
             )
         }
     )
 
-    st.caption(
-        "Check all names and amounts before confirming. "
-        "Only valid rows will be saved."
-    )
+    st.caption(T["check"])
 
-    if st.button("✅ Confirm & Save Expenses"):
+    if st.button(T["confirm"]):
 
         saved_count = 0
 
         for _, row in edited_items.iterrows():
 
-            name = str(row["Item"]).strip()
+            name_ar = str(
+                row[T["arabic_col"]]
+            ).strip()
+
+            name_en = str(
+                row[T["english_col"]]
+            ).strip()
 
             try:
-                price = float(row["Amount"])
+                price = float(row[T["amount_col"]])
             except (ValueError, TypeError):
                 continue
 
-            selected_category = str(
-                row["Category"]
-            ).strip()
-
-            if selected_category not in CATEGORIES:
-                selected_category = "Other"
-
-            if not name or price <= 0:
-                continue
-
-            add_expense(
-                name,
-                price,
-                receipt_currency,
-                selected_category,
-                receipt_date
+            category = category_from_display(
+                str(row[T["category_col"]])
             )
 
-            saved_count += 1
+            if (name_ar or name_en) and price > 0:
+
+                add_expense(
+                    name_ar,
+                    name_en,
+                    price,
+                    receipt_currency,
+                    category,
+                    receipt_date
+                )
+
+                saved_count += 1
 
         if saved_count > 0:
 
@@ -541,27 +735,26 @@ if "receipt_items" in st.session_state:
             )
 
             st.success(
-                f"Successfully saved {saved_count} expenses!"
+                f'{T["saved_count"]} {saved_count} {T["expenses"]}'
             )
 
             st.rerun()
 
         else:
-
-            st.warning("No valid expenses to save.")
+            st.warning(T["no_valid"])
 
 
 # -----------------------------
 # EXPENSE DASHBOARD
 # -----------------------------
 st.divider()
-st.header("📊 Expense Dashboard")
+st.header(T["dashboard"])
 
 df = get_expenses()
 
 if df.empty:
 
-    st.info("No expenses recorded yet.")
+    st.info(T["empty"])
 
 else:
 
@@ -585,8 +778,22 @@ else:
             df["currency"].dropna().unique()
         )
 
+        # Select product name based on app language
+        if language == "Arabic":
+            df["display_item"] = (
+                df["item_ar"].fillna("").replace("", pd.NA)
+                .fillna(df["item_en"])
+                .fillna(df["item"])
+            )
+        else:
+            df["display_item"] = (
+                df["item_en"].fillna("").replace("", pd.NA)
+                .fillna(df["item_ar"])
+                .fillna(df["item"])
+            )
+
         # TOTALS
-        st.subheader("💵 Total Spending")
+        st.subheader(T["total"])
 
         metric_cols = st.columns(
             min(len(currencies), 3)
@@ -602,14 +809,14 @@ else:
             with metric_cols[index % len(metric_cols)]:
 
                 st.metric(
-                    f"Total in {curr}",
+                    f'{T["total"]} ({curr})',
                     f"{total:,.2f} {curr}"
                 )
 
         st.divider()
 
-        # ITEM CHART
-        st.subheader("🛒 Spending by Item")
+        # SPENDING BY ITEM
+        st.subheader(T["items"])
 
         for curr in currencies:
 
@@ -619,7 +826,7 @@ else:
 
             item_totals = (
                 currency_df.groupby(
-                    "item",
+                    "display_item",
                     as_index=False
                 )["amount"]
                 .sum()
@@ -629,12 +836,11 @@ else:
             fig = px.bar(
                 item_totals,
                 x="amount",
-                y="item",
+                y="display_item",
                 orientation="h",
                 text="amount",
-                color="item",
-                color_discrete_sequence=PASTEL_COLORS,
-                title=f"Items purchased in {curr}"
+                color="display_item",
+                color_discrete_sequence=PASTEL_COLORS
             )
 
             fig.update_traces(
@@ -646,7 +852,9 @@ else:
                 showlegend=False,
                 height=max(300, len(item_totals) * 45),
                 plot_bgcolor="white",
-                paper_bgcolor="white"
+                paper_bgcolor="white",
+                xaxis_title=T["amount"],
+                yaxis_title=""
             )
 
             st.plotly_chart(
@@ -656,25 +864,28 @@ else:
 
         st.divider()
 
-        # CATEGORY CHART
-        st.subheader("📂 Category Breakdown")
+        # CATEGORY BREAKDOWN
+        st.subheader(T["category_breakdown"])
 
         for curr in currencies:
 
             category_totals = (
                 df[df["currency"] == curr]
-                .groupby(
-                    "category",
-                    as_index=False
-                )["amount"]
+                .groupby("category", as_index=False)["amount"]
                 .sum()
+            )
+
+            category_totals["display_category"] = (
+                category_totals["category"].apply(
+                    display_category
+                )
             )
 
             if len(category_totals) > 1:
 
                 fig = px.pie(
                     category_totals,
-                    names="category",
+                    names="display_category",
                     values="amount",
                     hole=0.55,
                     color_discrete_sequence=PASTEL_COLORS
@@ -693,14 +904,14 @@ else:
             else:
 
                 st.info(
-                    f"All {curr} spending is currently "
-                    f"under {category_totals.iloc[0]['category']}."
+                    f'{T["all_under"]} '
+                    f'{display_category(category_totals.iloc[0]["category"])}.'
                 )
 
         st.divider()
 
-        # MONTHLY CHART
-        st.subheader("📅 Monthly Spending Trend")
+        # MONTHLY TREND
+        st.subheader(T["monthly"])
 
         df["month"] = (
             df["expense_date"]
@@ -712,10 +923,7 @@ else:
 
             monthly = (
                 df[df["currency"] == curr]
-                .groupby(
-                    "month",
-                    as_index=False
-                )["amount"]
+                .groupby("month", as_index=False)["amount"]
                 .sum()
                 .sort_values("month")
             )
@@ -740,22 +948,23 @@ else:
                     )
                 )
 
+                fig.update_layout(
+                    xaxis_title="",
+                    yaxis_title=T["amount"]
+                )
+
                 st.plotly_chart(
                     fig,
                     use_container_width=True
                 )
 
             else:
-
-                st.info(
-                    f"Monthly {curr} trend will appear "
-                    "after you record expenses in two or more months."
-                )
+                st.info(T["trend_info"])
 
         st.divider()
 
         # TRANSACTION HISTORY
-        st.subheader("📜 Transaction History")
+        st.subheader(T["history"])
 
         history = df.copy()
 
@@ -764,24 +973,28 @@ else:
             .dt.strftime("%d %b %Y")
         )
 
+        history["display_category"] = (
+            history["category"].apply(display_category)
+        )
+
         history = history.rename(
             columns={
-                "item": "Item",
-                "amount": "Amount",
-                "currency": "Currency",
-                "category": "Category",
-                "expense_date": "Date"
+                "display_item": T["item_col"],
+                "amount": T["amount_col"],
+                "currency": T["currency_col"],
+                "display_category": T["category_col"],
+                "expense_date": T["date_col"]
             }
         )
 
         st.dataframe(
             history[
                 [
-                    "Date",
-                    "Item",
-                    "Amount",
-                    "Currency",
-                    "Category"
+                    T["date_col"],
+                    T["item_col"],
+                    T["amount_col"],
+                    T["currency_col"],
+                    T["category_col"]
                 ]
             ],
             use_container_width=True,
@@ -790,6 +1003,4 @@ else:
 
 
 st.divider()
-st.caption(
-    "SpendSense AI | Household Expense Tracker 🌸"
-)
+st.caption(T["footer"])
