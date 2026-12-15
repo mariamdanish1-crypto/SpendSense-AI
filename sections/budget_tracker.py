@@ -187,3 +187,6 @@ def show_budget_tracker(
                     st.caption(str(error))
 
             st.divider()
+
+    # Return data needed by Spending Insights
+    return budget_month, budgets_df
