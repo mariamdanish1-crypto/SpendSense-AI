@@ -13,7 +13,7 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
         return
 
     # -----------------------------
-    # SOFT LUXURY STYLING
+    # SOFT LUXURY THEME
     # -----------------------------
     COLORS = [
         "#819675",
@@ -27,25 +27,33 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
 
     st.markdown("""
         <style>
-        .stMetric {
-            background: #F7F5EF;
-            border: 1px solid #E6EBDD;
-            padding: 18px;
-            border-radius: 16px;
+
+        /* TOTAL SPENDING CARDS */
+        [data-testid="stMetric"] {
+            background: #F7F5EF !important;
+            border: 1px solid #E6EBDD !important;
+            padding: 18px !important;
+            border-radius: 16px !important;
         }
 
-        .stMetric label {
+        [data-testid="stMetricLabel"] {
             color: #64745C !important;
         }
 
-        .stMetric [data-testid="stMetricValue"] {
-            color: #3F493D;
-            font-weight: 650;
+        [data-testid="stMetricValue"] {
+            color: #3F493D !important;
+            font-weight: 650 !important;
         }
 
+        [data-testid="stMetricDelta"] {
+            color: #64745C !important;
+        }
+
+        /* CHART CONTAINERS */
         div[data-testid="stVerticalBlockBorderWrapper"] {
             border-radius: 16px;
         }
+
         </style>
     """, unsafe_allow_html=True)
 
