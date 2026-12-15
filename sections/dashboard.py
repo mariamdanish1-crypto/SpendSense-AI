@@ -13,8 +13,18 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
         return
 
     # -----------------------------
-    # DASHBOARD STYLING
+    # SOFT LUXURY STYLING
     # -----------------------------
+    COLORS = [
+        "#819675",
+        "#A8B59B",
+        "#C5D0B9",
+        "#D9CBB7",
+        "#B8C5C0",
+        "#E5DCCB",
+        "#64745C"
+    ]
+
     st.markdown("""
         <style>
         .stMetric {
@@ -86,7 +96,7 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
             orientation="h",
             text="amount",
             color="display_item",
-            color_discrete_sequence=PASTEL_COLORS
+            color_discrete_sequence=COLORS
         )
 
         fig.update_traces(
@@ -101,10 +111,7 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
             height=max(320, len(item_totals) * 48),
             plot_bgcolor="#FDFCF9",
             paper_bgcolor="#FDFCF9",
-            font=dict(
-                family="Arial",
-                color="#3F493D"
-            ),
+            font=dict(family="Arial", color="#3F493D"),
             margin=dict(l=10, r=45, t=20, b=30),
             xaxis_title=T["amount"],
             yaxis_title="",
@@ -152,14 +159,15 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
                 names="display_category",
                 values="amount",
                 hole=0.62,
-                color_discrete_sequence=PASTEL_COLORS
+                color_discrete_sequence=COLORS
             )
 
             fig.update_traces(
                 textposition="inside",
                 textinfo="percent",
-                hole=0.62,
-                marker=dict(line=dict(color="#FDFCF9", width=3))
+                marker=dict(
+                    line=dict(color="#FDFCF9", width=3)
+                )
             )
 
             fig.update_layout(
@@ -222,9 +230,9 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
             )
 
             fig.update_traces(
-                line=dict(color="#819675", width=3),
+                line=dict(color="#64745C", width=3),
                 marker=dict(
-                    color="#D6A6A9",
+                    color="#A8B59B",
                     size=10,
                     line=dict(color="#FDFCF9", width=2)
                 ),
