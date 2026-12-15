@@ -139,4 +139,49 @@ def read_receipt(uploaded_file):
 # -----------------------------
 # GEMINI SPENDING ANALYSIS
 # -----------------------------
+def generate_spending_analysis(summary):
+    client = genai.Client(
+        api_key=st.secrets["GEMINI_API_KEY"]
+    )
 
+    prompt = f"""
+    You are a helpful and practical household spending analyst.
+
+    Analyse the following household spending summary:
+
+    {json.dumps(summary, ensure_ascii=False, indent=2)}
+
+    Your tasks:
+    1. Explain the most important spending patterns.
+    2. Compare actual spending with the supplied budgets.
+    3. Identify categories that exceeded their budgets.
+    4. Explain which products contribute most to spending.
+    5. Suggest realistic ways to manage household expenses.
+    6. Highlight repeated purchases only when relevant.
+
+    IMPORTANT RULES:
+    - Never assume that expensive means unnecessary.
+    - Use budget comparisons only when budget data is supplied.
+    - Never call something overspending without a budget
+      or a meaningful comparison.
+    - Do not invent prices, transactions or spending habits.
+    - Do not combine different currencies.
+    - Clearly distinguish observations from suggestions.
+    - Be practical, friendly and concise.
+    - Use the same language as the supplied language field.
+    - Mention when the available data is limited.
+    - Do not claim that a purchase is unnecessary without evidence.
+
+    Format your response with clear headings and bullet points.
+    """
+
+    response = client.models.generate_content(
+        model=MODEL_NAME,
+        contents=prompt,
+        config=types.GenerateContentConfig(temperature=0.3)
+    )
+
+    if not response.text:
+        raise ValueError("Gemini returned an empty analysis.")
+
+    return response.text
