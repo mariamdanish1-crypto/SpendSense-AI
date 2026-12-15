@@ -5,29 +5,66 @@ import plotly.express as px
 
 def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
 
+    # -----------------------------
+    # EMPTY DATA CHECK
+    # -----------------------------
     if df.empty:
         st.info(T["empty"])
         return
 
-    # TOTALS
+    # -----------------------------
+    # DASHBOARD STYLING
+    # -----------------------------
+    st.markdown("""
+        <style>
+        .stMetric {
+            background: #F7F5EF;
+            border: 1px solid #E6EBDD;
+            padding: 18px;
+            border-radius: 16px;
+        }
+
+        .stMetric label {
+            color: #64745C !important;
+        }
+
+        .stMetric [data-testid="stMetricValue"] {
+            color: #3F493D;
+            font-weight: 650;
+        }
+
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            border-radius: 16px;
+        }
+        </style>
+    """, unsafe_allow_html=True)
+
+    # -----------------------------
+    # TOTAL SPENDING
+    # -----------------------------
     st.subheader(T["total"])
-    metric_cols = st.columns(min(len(currencies), 3))
 
-    for index, curr in enumerate(currencies):
-        total = df.loc[
-            df["currency"] == curr,
-            "amount"
-        ].sum()
+    if currencies:
+        metric_cols = st.columns(min(len(currencies), 3))
 
-        with metric_cols[index % len(metric_cols)]:
-            st.metric(
-                f'{T["total"]} ({curr})',
-                f"{total:,.2f} {curr}"
-            )
+        for index, curr in enumerate(currencies):
+            total = df.loc[
+                df["currency"] == curr,
+                "amount"
+            ].sum()
+
+            with metric_cols[index % len(metric_cols)]:
+                with st.container(border=True):
+                    st.metric(
+                        label=f"{T['total']} ({curr})",
+                        value=f"{total:,.2f} {curr}"
+                    )
 
     st.divider()
 
+    # -----------------------------
     # SPENDING BY ITEM
+    # -----------------------------
     st.subheader(T["items"])
 
     for curr in currencies:
@@ -38,6 +75,9 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
             .sum()
             .sort_values("amount")
         )
+
+        if item_totals.empty:
+            continue
 
         fig = px.bar(
             item_totals,
@@ -51,23 +91,47 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
 
         fig.update_traces(
             texttemplate="%{text:,.2f}",
-            textposition="outside"
+            textposition="outside",
+            marker_line_width=0,
+            cliponaxis=False
         )
 
         fig.update_layout(
             showlegend=False,
-            height=max(300, len(item_totals) * 45),
-            plot_bgcolor="white",
-            paper_bgcolor="white",
+            height=max(320, len(item_totals) * 48),
+            plot_bgcolor="#FDFCF9",
+            paper_bgcolor="#FDFCF9",
+            font=dict(
+                family="Arial",
+                color="#3F493D"
+            ),
+            margin=dict(l=10, r=45, t=20, b=30),
             xaxis_title=T["amount"],
-            yaxis_title=""
+            yaxis_title="",
+            xaxis=dict(
+                showgrid=True,
+                gridcolor="#EAEDE5",
+                zeroline=False
+            ),
+            yaxis=dict(
+                showgrid=False,
+                automargin=True
+            )
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        with st.container(border=True):
+            st.caption(f"{curr} · Spending by item")
+            st.plotly_chart(
+                fig,
+                use_container_width=True,
+                config={"displayModeBar": False}
+            )
 
     st.divider()
 
+    # -----------------------------
     # CATEGORY BREAKDOWN
+    # -----------------------------
     st.subheader(T["category_breakdown"])
 
     for curr in currencies:
@@ -82,20 +146,43 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
         )
 
         if len(category_totals) > 1:
+
             fig = px.pie(
                 category_totals,
                 names="display_category",
                 values="amount",
-                hole=0.55,
+                hole=0.62,
                 color_discrete_sequence=PASTEL_COLORS
             )
 
             fig.update_traces(
                 textposition="inside",
-                textinfo="label+percent"
+                textinfo="percent",
+                hole=0.62,
+                marker=dict(line=dict(color="#FDFCF9", width=3))
             )
 
-            st.plotly_chart(fig, use_container_width=True)
+            fig.update_layout(
+                height=380,
+                paper_bgcolor="#FDFCF9",
+                font=dict(color="#3F493D"),
+                margin=dict(l=10, r=10, t=25, b=25),
+                legend=dict(
+                    orientation="h",
+                    yanchor="bottom",
+                    y=-0.15,
+                    xanchor="center",
+                    x=0.5
+                )
+            )
+
+            with st.container(border=True):
+                st.caption(f"{curr} · Category distribution")
+                st.plotly_chart(
+                    fig,
+                    use_container_width=True,
+                    config={"displayModeBar": False}
+                )
 
         elif len(category_totals) == 1:
             st.info(
@@ -105,7 +192,9 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
 
     st.divider()
 
+    # -----------------------------
     # MONTHLY TREND
+    # -----------------------------
     st.subheader(T["monthly"])
 
     df = df.copy()
@@ -124,6 +213,7 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
         )
 
         if len(monthly) >= 2:
+
             fig = px.line(
                 monthly,
                 x="month",
@@ -132,15 +222,41 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
             )
 
             fig.update_traces(
-                line=dict(color="#8EAD85", width=3),
-                marker=dict(color="#E8AEB7", size=10)
+                line=dict(color="#819675", width=3),
+                marker=dict(
+                    color="#D6A6A9",
+                    size=10,
+                    line=dict(color="#FDFCF9", width=2)
+                ),
+                hovertemplate="%{x}<br>%{y:,.2f}<extra></extra>"
             )
 
             fig.update_layout(
+                height=350,
+                paper_bgcolor="#FDFCF9",
+                plot_bgcolor="#FDFCF9",
+                font=dict(color="#3F493D"),
+                margin=dict(l=10, r=20, t=25, b=30),
                 xaxis_title="",
-                yaxis_title=T["amount"]
+                yaxis_title=T["amount"],
+                xaxis=dict(
+                    showgrid=False,
+                    automargin=True
+                ),
+                yaxis=dict(
+                    showgrid=True,
+                    gridcolor="#EAEDE5",
+                    zeroline=False
+                )
             )
 
-            st.plotly_chart(fig, use_container_width=True)
+            with st.container(border=True):
+                st.caption(f"{curr} · Monthly spending")
+                st.plotly_chart(
+                    fig,
+                    use_container_width=True,
+                    config={"displayModeBar": False}
+                )
+
         else:
             st.info(T["trend_info"])
