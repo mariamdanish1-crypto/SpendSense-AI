@@ -1,7 +1,11 @@
 PASTEL_COLORS = [
-    "#A8C3A0", "#E8AEB7", "#B9AEDC",
-    "#F4C6A6", "#F2D98D", "#B5D8C0",
-    "#D9B8A7"
+    "#819675",
+    "#A8B59B",
+    "#C5D0B9",
+    "#D9CBB7",
+    "#B8C5C0",
+    "#E5DCCB",
+    "#64745C"
 ]
 
 CURRENCIES = ["SAR", "PKR", "USD", "AED", "EUR", "GBP"]
