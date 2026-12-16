@@ -33,7 +33,7 @@ from utils.helpers import (
     get_display_categories
 )
 
-from utils.theme import inject_theme, render_hero
+from utils.theme import inject_theme, render_hero, section_card
 
 from sections.expense_entry import show_expense_entry
 from sections.receipt_scanner import show_receipt_scanner
@@ -52,7 +52,7 @@ st.set_page_config(
     layout="wide"
 )
 
-# Premium look + responsive layout (and right-to-left for Arabic)
+# Soft luxury look + responsive layout (and right-to-left for Arabic)
 inject_theme(st.session_state.get("app_language", "English"))
 
 
@@ -64,25 +64,26 @@ if "authenticated" not in st.session_state:
 
 if not st.session_state["authenticated"]:
     render_hero(
-        "🔐 SpendSense AI",
+        "SpendSense AI",
         "Enter your private app password to continue."
     )
 
-    # Centered login box (stacks automatically on phones)
+    # Centered login card (stacks automatically on phones)
     left_space, login_box, right_space = st.columns([1, 2, 1])
 
     with login_box:
-        entered_password = st.text_input(
-            "App password",
-            type="password"
-        )
+        with section_card("login"):
+            entered_password = st.text_input(
+                "App password",
+                type="password"
+            )
 
-        if st.button("Unlock SpendSense", type="primary"):
-            if entered_password == st.secrets["APP_PASSWORD"]:
-                st.session_state["authenticated"] = True
-                st.rerun()
-            else:
-                st.error("Incorrect password. Please try again.")
+            if st.button("Unlock SpendSense", type="primary"):
+                if entered_password == st.secrets["APP_PASSWORD"]:
+                    st.session_state["authenticated"] = True
+                    st.rerun()
+                else:
+                    st.error("Incorrect password. Please try again.")
 
     st.stop()
 
@@ -140,42 +141,41 @@ render_hero(T["title"], T["subtitle"])
 # -----------------------------
 # MANUAL EXPENSE ENTRY
 # -----------------------------
-show_expense_entry(
-    T,
-    supabase,
-    CURRENCIES,
-    CATEGORIES,
-    CATEGORY_AR,
-    DISPLAY_CATEGORIES,
-    category_from_display,
-    add_expense
-)
+with section_card("expense_entry"):
+    show_expense_entry(
+        T,
+        supabase,
+        CURRENCIES,
+        CATEGORIES,
+        CATEGORY_AR,
+        DISPLAY_CATEGORIES,
+        category_from_display,
+        add_expense
+    )
 
 
 # -----------------------------
 # AI RECEIPT SCANNER
 # -----------------------------
-st.divider()
-
-show_receipt_scanner(
-    T,
-    supabase,
-    CURRENCIES,
-    CATEGORIES,
-    CATEGORY_AR,
-    DISPLAY_CATEGORIES,
-    language,
-    read_receipt,
-    display_category,
-    category_from_display,
-    add_expense
-)
+with section_card("receipt_scanner"):
+    show_receipt_scanner(
+        T,
+        supabase,
+        CURRENCIES,
+        CATEGORIES,
+        CATEGORY_AR,
+        DISPLAY_CATEGORIES,
+        language,
+        read_receipt,
+        display_category,
+        category_from_display,
+        add_expense
+    )
 
 
 # -----------------------------
 # LOAD EXPENSES
 # -----------------------------
-st.divider()
 st.header(T["dashboard"])
 
 try:
@@ -277,68 +277,65 @@ else:
         # -----------------------------
         # MONTHLY CATEGORY BUDGETS
         # -----------------------------
-        budget_month, budgets_df = show_budget_tracker(
-            T,
-            df,
-            supabase,
-            CURRENCIES,
-            CATEGORIES,
-            DISPLAY_CATEGORIES,
-            CATEGORY_AR,
-            language,
-            category_from_display,
-            display_category,
-            get_budgets,
-            save_budget,
-            delete_budget
-        )
+        with section_card("budgets"):
+            budget_month, budgets_df = show_budget_tracker(
+                T,
+                df,
+                supabase,
+                CURRENCIES,
+                CATEGORIES,
+                DISPLAY_CATEGORIES,
+                CATEGORY_AR,
+                language,
+                category_from_display,
+                display_category,
+                get_budgets,
+                save_budget,
+                delete_budget
+            )
 
 
         # -----------------------------
         # SMART SPENDING INSIGHTS
         # -----------------------------
-        st.divider()
-
-        show_spending_insights(
-            T,
-            df,
-            language,
-            CATEGORY_AR,
-            display_category,
-            generate_spending_analysis,
-            budget_month,
-            budgets_df
-        )
+        with section_card("insights"):
+            show_spending_insights(
+                T,
+                df,
+                language,
+                CATEGORY_AR,
+                display_category,
+                generate_spending_analysis,
+                budget_month,
+                budgets_df
+            )
 
 
         # -----------------------------
         # EXPENSE DASHBOARD
         # -----------------------------
-        st.divider()
-
-        show_dashboard(
-            T,
-            df,
-            currencies,
-            PASTEL_COLORS,
-            display_category_for_app
-        )
+        with section_card("dashboard"):
+            show_dashboard(
+                T,
+                df,
+                currencies,
+                PASTEL_COLORS,
+                display_category_for_app
+            )
 
 
         # -----------------------------
         # TRANSACTION HISTORY
         # -----------------------------
-        st.divider()
-
-        show_transaction_history(
-            T,
-            df,
-            display_category_for_app
-        )
+        with section_card("history"):
+            show_transaction_history(
+                T,
+                df,
+                display_category_for_app
+            )
 
 
 # -----------------------------
 # FOOTER
 # -----------------------------
-st.divider()
 st.caption(T["footer"])
