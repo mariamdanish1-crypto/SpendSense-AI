@@ -24,49 +24,56 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
         "#E5DCCB",
         "#64745C"
     ]
-st.markdown("""
-<style>
 
-/* TOTAL SPENDING CARDS */
-div[data-testid="stMetric"] {
-    background-color: #E8EDE3 !important;
-    background: #E8EDE3 !important;
-    border: 1px solid #D5DDCD !important;
-    border-radius: 16px !important;
-    padding: 18px !important;
-    box-shadow: none !important;
-}
+    # -----------------------------
+    # CUSTOM CSS
+    # -----------------------------
+    st.markdown("""
+    <style>
 
-/* Keep inner elements transparent */
-div[data-testid="stMetric"] > div {
-    background: transparent !important;
-}
+    /* TOTAL SPENDING CARDS */
+    div[data-testid="stMetric"] {
+        background-color: #E8EDE3 !important;
+        background: #E8EDE3 !important;
+        border: 1px solid #D5DDCD !important;
+        border-radius: 16px !important;
+        padding: 18px !important;
+        box-shadow: none !important;
+    }
 
-div[data-testid="stMetricLabel"],
-div[data-testid="stMetricLabel"] p {
-    color: #64745C !important;
-    background: transparent !important;
-}
+    /* INNER ELEMENTS */
+    div[data-testid="stMetric"] > div {
+        background: transparent !important;
+    }
 
-div[data-testid="stMetricValue"],
-div[data-testid="stMetricValue"] div {
-    color: #3F493D !important;
-    background: transparent !important;
-    font-weight: 650 !important;
-}
+    /* METRIC LABEL */
+    div[data-testid="stMetricLabel"],
+    div[data-testid="stMetricLabel"] p {
+        color: #64745C !important;
+        background: transparent !important;
+    }
 
-div[data-testid="stMetricDelta"] {
-    color: #64745C !important;
-    background: transparent !important;
-}
+    /* METRIC VALUE */
+    div[data-testid="stMetricValue"],
+    div[data-testid="stMetricValue"] div {
+        color: #3F493D !important;
+        background: transparent !important;
+        font-weight: 650 !important;
+    }
 
-/* CHART CONTAINERS */
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    border-radius: 16px;
-}
+    /* METRIC DELTA */
+    div[data-testid="stMetricDelta"] {
+        color: #64745C !important;
+        background: transparent !important;
+    }
 
-</style>
-""", unsafe_allow_html=True)
+    /* CHART CONTAINERS */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        border-radius: 16px;
+    }
+
+    </style>
+    """, unsafe_allow_html=True)
 
     # -----------------------------
     # TOTAL SPENDING
