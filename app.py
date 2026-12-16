@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 from datetime import date
@@ -34,6 +33,8 @@ from utils.helpers import (
     get_display_categories
 )
 
+from utils.theme import inject_theme, render_hero
+
 from sections.expense_entry import show_expense_entry
 from sections.receipt_scanner import show_receipt_scanner
 from sections.budget_tracker import show_budget_tracker
@@ -51,6 +52,9 @@ st.set_page_config(
     layout="wide"
 )
 
+# Premium look + responsive layout (and right-to-left for Arabic)
+inject_theme(st.session_state.get("app_language", "English"))
+
 
 # -----------------------------
 # APP PASSWORD
@@ -59,20 +63,26 @@ if "authenticated" not in st.session_state:
     st.session_state["authenticated"] = False
 
 if not st.session_state["authenticated"]:
-    st.title("🔐 SpendSense AI")
-    st.write("Enter your private app password to continue.")
-
-    entered_password = st.text_input(
-        "App password",
-        type="password"
+    render_hero(
+        "🔐 SpendSense AI",
+        "Enter your private app password to continue."
     )
 
-    if st.button("Unlock SpendSense"):
-        if entered_password == st.secrets["APP_PASSWORD"]:
-            st.session_state["authenticated"] = True
-            st.rerun()
-        else:
-            st.error("Incorrect password. Please try again.")
+    # Centered login box (stacks automatically on phones)
+    left_space, login_box, right_space = st.columns([1, 2, 1])
+
+    with login_box:
+        entered_password = st.text_input(
+            "App password",
+            type="password"
+        )
+
+        if st.button("Unlock SpendSense", type="primary"):
+            if entered_password == st.secrets["APP_PASSWORD"]:
+                st.session_state["authenticated"] = True
+                st.rerun()
+            else:
+                st.error("Incorrect password. Please try again.")
 
     st.stop()
 
@@ -124,8 +134,7 @@ def display_category_for_app(category):
 # -----------------------------
 # APP TITLE
 # -----------------------------
-st.title(T["title"])
-st.caption(T["subtitle"])
+render_hero(T["title"], T["subtitle"])
 
 
 # -----------------------------
