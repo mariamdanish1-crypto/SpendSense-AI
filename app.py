@@ -103,47 +103,6 @@ language = st.selectbox(
 
 T = TEXT[language]
 
-if language == "Arabic":
-    st.markdown("""
-       <style>
-/* Total Spending metric card */
-div[data-testid="stMetric"] > div {
-background-color: #E8EDE3 !important;
-    background: #E8EDE3 !important;
-    border: 1px solid #D5DDCD !important;
-    border-radius: 16px !important;
-    padding: 18px !important;
-    box-shadow: none !important;
-}
-
-/* Remove inner background */
-div[data-testid="stMetric"] > div {
-    background: transparent !important;
-}
-
-/* Metric label */
-div[data-testid="stMetricLabel"],
-div[data-testid="stMetricLabel"] p {
-    color: #64745C !important;
-    background: transparent !important;
-}
-
-/* Spending amount */
-div[data-testid="stMetricValue"],
-div[data-testid="stMetricValue"] div {
-    color: #3F493D !important;
-    background: transparent !important;
-    font-weight: 650 !important;
-}
-
-/* Chart containers */
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    border-radius: 16px !important;
-}
-</style>
-    """, unsafe_allow_html=True)
-
-
 # -----------------------------
 # CATEGORY DISPLAY HELPERS
 # -----------------------------
