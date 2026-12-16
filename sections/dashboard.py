@@ -25,36 +25,50 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
         "#64745C"
     ]
 
-    st.markdown("""
-        <style>
+    
+st.markdown("""
+<style>
 
-       /* TOTAL SPENDING CARDS */
-[data-testid="stMetric"] {
+/* TOTAL SPENDING CARDS */
+div[data-testid="stMetric"] {
+    background-color: #E8EDE3 !important;
     background: #E8EDE3 !important;
     border: 1px solid #D5DDCD !important;
-    padding: 18px !important;
     border-radius: 16px !important;
+    padding: 18px !important;
+    box-shadow: none !important;
 }
-        [data-testid="stMetricLabel"] {
-            color: #64745C !important;
-        }
 
-        [data-testid="stMetricValue"] {
-            color: #3F493D !important;
-            font-weight: 650 !important;
-        }
+/* Keep inner elements transparent */
+div[data-testid="stMetric"] > div {
+    background: transparent !important;
+}
 
-        [data-testid="stMetricDelta"] {
-            color: #64745C !important;
-        }
+div[data-testid="stMetricLabel"],
+div[data-testid="stMetricLabel"] p {
+    color: #64745C !important;
+    background: transparent !important;
+}
 
-        /* CHART CONTAINERS */
-        div[data-testid="stVerticalBlockBorderWrapper"] {
-            border-radius: 16px;
-        }
+div[data-testid="stMetricValue"],
+div[data-testid="stMetricValue"] div {
+    color: #3F493D !important;
+    background: transparent !important;
+    font-weight: 650 !important;
+}
 
-        </style>
-    """, unsafe_allow_html=True)
+div[data-testid="stMetricDelta"] {
+    color: #64745C !important;
+    background: transparent !important;
+}
+
+/* CHART CONTAINERS */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: 16px;
+}
+
+</style>
+""", unsafe_allow_html=True)
 
     # -----------------------------
     # TOTAL SPENDING
