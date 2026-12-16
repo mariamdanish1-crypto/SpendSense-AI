@@ -89,11 +89,11 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
                 "amount"
             ].sum()
 
-           with metric_cols[index % len(metric_cols)]:
-    st.metric(
-        label=f"{T['total']} ({curr})",
-        value=f"{total:,.2f} {curr}"
-    )
+            with metric_cols[index % len(metric_cols)]:
+                st.metric(
+                    label=f"{T['total']} ({curr})",
+                    value=f"{total:,.2f} {curr}"
+                )
 
     st.divider()
 
