@@ -107,7 +107,7 @@ if language == "Arabic":
     st.markdown("""
        <style>
 /* Total Spending metric card */
-div[data-testid="stMetric"] {
+div[data-testid="stMetric"] > div {
 background-color: #E8EDE3 !important;
     background: #E8EDE3 !important;
     border: 1px solid #D5DDCD !important;
