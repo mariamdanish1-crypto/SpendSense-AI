@@ -28,14 +28,13 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
     st.markdown("""
         <style>
 
-        /* TOTAL SPENDING CARDS */
-        [data-testid="stMetric"] {
-            background: #F7F5EF !important;
-            border: 1px solid #E6EBDD !important;
-            padding: 18px !important;
-            border-radius: 16px !important;
-        }
-
+       /* TOTAL SPENDING CARDS */
+[data-testid="stMetric"] {
+    background: #E8EDE3 !important;
+    border: 1px solid #D5DDCD !important;
+    padding: 18px !important;
+    border-radius: 16px !important;
+}
         [data-testid="stMetricLabel"] {
             color: #64745C !important;
         }
