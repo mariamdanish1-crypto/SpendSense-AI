@@ -24,8 +24,6 @@ def show_dashboard(T, df, currencies, PASTEL_COLORS, display_category):
         "#E5DCCB",
         "#64745C"
     ]
-
-    
 st.markdown("""
 <style>
 
