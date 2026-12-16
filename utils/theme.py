@@ -75,6 +75,20 @@ textarea {
     border-radius: 12px !important;
 }
 
+/* Focus rings (replaces Streamlit's default red/pink) */
+div[data-baseweb="input"]:focus-within,
+div[data-baseweb="select"]:focus-within,
+div[data-baseweb="textarea"]:focus-within {
+    border-color: %SAGE% !important;
+    box-shadow: 0 0 0 1px %SAGE% !important;
+}
+
+/* Sliders and checkboxes */
+[data-baseweb="slider"] div[role="slider"],
+[data-baseweb="checkbox"] span {
+    background-color: %SAGE% !important;
+}
+
 /* Buttons */
 .stButton > button {
     border-radius: 999px;
