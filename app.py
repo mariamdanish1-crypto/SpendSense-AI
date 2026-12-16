@@ -52,8 +52,10 @@ st.set_page_config(
     layout="wide"
 )
 
-# Soft luxury look + responsive layout (and right-to-left for Arabic)
-inject_theme(st.session_state.get("app_language", "English"))
+if "app_language" not in st.session_state:
+    st.session_state["app_language"] = "English"
+
+inject_theme(st.session_state["app_language"])
 
 
 # -----------------------------
@@ -68,7 +70,6 @@ if not st.session_state["authenticated"]:
         "Enter your private app password to continue."
     )
 
-    # Centered login card (stacks automatically on phones)
     left_space, login_box, right_space = st.columns([1, 2, 1])
 
     with login_box:
@@ -102,9 +103,6 @@ except Exception as error:
 # -----------------------------
 # LANGUAGE SELECTOR
 # -----------------------------
-if "app_language" not in st.session_state:
-    st.session_state["app_language"] = "English"
-
 language = st.selectbox(
     "🌐 Language / اللغة",
     ["English", "Arabic"],
@@ -113,6 +111,7 @@ language = st.selectbox(
 )
 
 T = TEXT[language]
+
 
 # -----------------------------
 # CATEGORY DISPLAY HELPERS
@@ -180,7 +179,6 @@ st.header(T["dashboard"])
 
 try:
     df = get_expenses(supabase)
-
 except Exception as error:
     st.error("Could not load your expenses from Supabase.")
     st.caption(str(error))
@@ -194,7 +192,6 @@ if df.empty:
     st.info(T["empty"])
 
 else:
-    # Ensure expected columns exist
     for column in [
         "item", "item_ar", "item_en",
         "amount", "currency", "category",
@@ -203,63 +200,30 @@ else:
         if column not in df.columns:
             df[column] = None
 
-    df["amount"] = pd.to_numeric(
-        df["amount"],
-        errors="coerce"
-    )
+    df["amount"] = pd.to_numeric(df["amount"], errors="coerce")
+    df["expense_date"] = pd.to_datetime(df["expense_date"], errors="coerce")
 
-    df["expense_date"] = pd.to_datetime(
-        df["expense_date"],
-        errors="coerce"
-    )
-
-    df = df.dropna(
-        subset=["amount", "expense_date"]
-    ).copy()
+    df = df.dropna(subset=["amount", "expense_date"]).copy()
 
     if not df.empty:
 
-        # Choose the product name according to app language
         if language == "Arabic":
             preferred = (
-                df["item_ar"]
-                .fillna("")
-                .astype(str)
-                .str.strip()
-                .replace("", pd.NA)
+                df["item_ar"].fillna("").astype(str).str.strip().replace("", pd.NA)
             )
-
             secondary = (
-                df["item_en"]
-                .fillna("")
-                .astype(str)
-                .str.strip()
-                .replace("", pd.NA)
+                df["item_en"].fillna("").astype(str).str.strip().replace("", pd.NA)
             )
-
         else:
             preferred = (
-                df["item_en"]
-                .fillna("")
-                .astype(str)
-                .str.strip()
-                .replace("", pd.NA)
+                df["item_en"].fillna("").astype(str).str.strip().replace("", pd.NA)
             )
-
             secondary = (
-                df["item_ar"]
-                .fillna("")
-                .astype(str)
-                .str.strip()
-                .replace("", pd.NA)
+                df["item_ar"].fillna("").astype(str).str.strip().replace("", pd.NA)
             )
 
         legacy = (
-            df["item"]
-            .fillna("")
-            .astype(str)
-            .str.strip()
-            .replace("", pd.NA)
+            df["item"].fillna("").astype(str).str.strip().replace("", pd.NA)
         )
 
         df["display_item"] = (
@@ -269,9 +233,7 @@ else:
             .fillna("Unknown")
         )
 
-        currencies = sorted(
-            df["currency"].dropna().unique().tolist()
-        )
+        currencies = sorted(df["currency"].dropna().unique().tolist())
 
 
         # -----------------------------
