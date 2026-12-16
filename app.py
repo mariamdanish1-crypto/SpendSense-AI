@@ -108,6 +108,7 @@ if language == "Arabic":
        <style>
 /* Total Spending metric card */
 div[data-testid="stMetric"] {
+background-color: #E8EDE3 !important;
     background: #E8EDE3 !important;
     border: 1px solid #D5DDCD !important;
     border-radius: 16px !important;
