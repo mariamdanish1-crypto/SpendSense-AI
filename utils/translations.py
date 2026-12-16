@@ -1,13 +1,12 @@
 PASTEL_COLORS = [
-    "#9A6B78",
-    "#C9A0A8",
-    "#BFA27A",
-    "#D9BFA9",
-    "#B8A9C9",
-    "#A8B8A8",
-    "#8E7F86"
+    "#7F9577",
+    "#A8B59B",
+    "#C5D0B9",
+    "#D9CBB7",
+    "#B8A88A",
+    "#9DB0A6",
+    "#64745C"
 ]
-
 CURRENCIES = ["SAR", "PKR", "USD", "AED", "EUR", "GBP"]
 
 CATEGORIES = [
