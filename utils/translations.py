@@ -257,6 +257,12 @@ TEXT = {
 # MULTILINGUAL CATEGORY TRANSLATIONS
 # -------------------------------------------------
 
+
+
+# -------------------------------------------------
+# MULTILINGUAL CATEGORY TRANSLATIONS
+# -------------------------------------------------
+
 CATEGORY_TRANSLATIONS = {
     "English": {
         "Groceries": "Groceries",
@@ -269,6 +275,7 @@ CATEGORY_TRANSLATIONS = {
         "Medicine": "Medicine",
         "Other": "Other",
     },
+
     "Arabic": {
         "Groceries": "البقالة",
         "Household": "مستلزمات المنزل",
@@ -280,6 +287,7 @@ CATEGORY_TRANSLATIONS = {
         "Medicine": "الأدوية",
         "Other": "أخرى",
     },
+
     "Urdu": {
         "Groceries": "گروسری",
         "Household": "گھریلو سامان",
@@ -291,6 +299,7 @@ CATEGORY_TRANSLATIONS = {
         "Medicine": "ادویات",
         "Other": "دیگر",
     },
+
     "Hindi": {
         "Groceries": "किराने का सामान",
         "Household": "घरेलू सामान",
@@ -302,6 +311,7 @@ CATEGORY_TRANSLATIONS = {
         "Medicine": "दवाइयाँ",
         "Other": "अन्य",
     },
+
     "Filipino": {
         "Groceries": "Mga grocery",
         "Household": "Mga gamit sa bahay",
