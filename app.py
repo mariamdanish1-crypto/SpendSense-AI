@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 from datetime import date
@@ -10,6 +11,7 @@ from utils.translations import (
     CURRENCIES,
     CATEGORIES,
     CATEGORY_AR,
+    CATEGORY_TRANSLATIONS,
     TEXT
 )
 
@@ -33,7 +35,11 @@ from utils.helpers import (
     get_display_categories
 )
 
-from utils.theme import inject_theme, render_hero, section_card
+from utils.theme import (
+    inject_theme,
+    render_hero,
+    section_card
+)
 
 from sections.expense_entry import show_expense_entry
 from sections.receipt_scanner import show_receipt_scanner
@@ -55,6 +61,7 @@ st.set_page_config(
 if "app_language" not in st.session_state:
     st.session_state["app_language"] = "English"
 
+# Apply the saved language theme, including on login screen
 inject_theme(st.session_state["app_language"])
 
 
@@ -94,6 +101,7 @@ if not st.session_state["authenticated"]:
 # -----------------------------
 try:
     supabase = get_supabase_client()
+
 except Exception as error:
     st.error("Could not connect to the database.")
     st.caption(str(error))
@@ -118,6 +126,7 @@ language = st.selectbox(
 
 T = TEXT[language]
 
+# Use translated category labels
 CATEGORY_AR = CATEGORY_TRANSLATIONS[language]
 
 DISPLAY_CATEGORIES = get_display_categories(
@@ -126,17 +135,13 @@ DISPLAY_CATEGORIES = get_display_categories(
     CATEGORY_AR
 )
 
+# Update theme based on selected language
 inject_theme(language)
-# -----------------------------
-# CATEGORY DISPLAY HELPERS
-# -----------------------------
-DISPLAY_CATEGORIES = get_display_categories(
-    CATEGORIES,
-    language,
-    CATEGORY_AR
-)
 
 
+# -----------------------------
+# CATEGORY DISPLAY HELPER
+# -----------------------------
 def display_category_for_app(category):
     return display_category(
         category,
@@ -148,7 +153,10 @@ def display_category_for_app(category):
 # -----------------------------
 # APP TITLE
 # -----------------------------
-render_hero(T["title"], T["subtitle"])
+render_hero(
+    T["title"],
+    T["subtitle"]
+)
 
 
 # -----------------------------
@@ -193,6 +201,7 @@ st.header(T["dashboard"])
 
 try:
     df = get_expenses(supabase)
+
 except Exception as error:
     st.error("Could not load your expenses from Supabase.")
     st.caption(str(error))
@@ -206,38 +215,79 @@ if df.empty:
     st.info(T["empty"])
 
 else:
+
     for column in [
-        "item", "item_ar", "item_en",
-        "amount", "currency", "category",
-        "expense_date", "id"
+        "item",
+        "item_ar",
+        "item_en",
+        "amount",
+        "currency",
+        "category",
+        "expense_date",
+        "id"
     ]:
         if column not in df.columns:
             df[column] = None
 
-    df["amount"] = pd.to_numeric(df["amount"], errors="coerce")
-    df["expense_date"] = pd.to_datetime(df["expense_date"], errors="coerce")
+    df["amount"] = pd.to_numeric(
+        df["amount"],
+        errors="coerce"
+    )
 
-    df = df.dropna(subset=["amount", "expense_date"]).copy()
+    df["expense_date"] = pd.to_datetime(
+        df["expense_date"],
+        errors="coerce"
+    )
+
+    df = df.dropna(
+        subset=["amount", "expense_date"]
+    ).copy()
 
     if not df.empty:
 
+        # Select product name based on app language
         if language == "Arabic":
+
             preferred = (
-                df["item_ar"].fillna("").astype(str).str.strip().replace("", pd.NA)
+                df["item_ar"]
+                .fillna("")
+                .astype(str)
+                .str.strip()
+                .replace("", pd.NA)
             )
+
             secondary = (
-                df["item_en"].fillna("").astype(str).str.strip().replace("", pd.NA)
+                df["item_en"]
+                .fillna("")
+                .astype(str)
+                .str.strip()
+                .replace("", pd.NA)
             )
+
         else:
+
             preferred = (
-                df["item_en"].fillna("").astype(str).str.strip().replace("", pd.NA)
+                df["item_en"]
+                .fillna("")
+                .astype(str)
+                .str.strip()
+                .replace("", pd.NA)
             )
+
             secondary = (
-                df["item_ar"].fillna("").astype(str).str.strip().replace("", pd.NA)
+                df["item_ar"]
+                .fillna("")
+                .astype(str)
+                .str.strip()
+                .replace("", pd.NA)
             )
 
         legacy = (
-            df["item"].fillna("").astype(str).str.strip().replace("", pd.NA)
+            df["item"]
+            .fillna("")
+            .astype(str)
+            .str.strip()
+            .replace("", pd.NA)
         )
 
         df["display_item"] = (
@@ -247,13 +297,16 @@ else:
             .fillna("Unknown")
         )
 
-        currencies = sorted(df["currency"].dropna().unique().tolist())
+        currencies = sorted(
+            df["currency"].dropna().unique().tolist()
+        )
 
 
         # -----------------------------
         # MONTHLY CATEGORY BUDGETS
         # -----------------------------
         with section_card("budgets"):
+
             budget_month, budgets_df = show_budget_tracker(
                 T,
                 df,
@@ -275,6 +328,7 @@ else:
         # SMART SPENDING INSIGHTS
         # -----------------------------
         with section_card("insights"):
+
             show_spending_insights(
                 T,
                 df,
@@ -291,6 +345,7 @@ else:
         # EXPENSE DASHBOARD
         # -----------------------------
         with section_card("dashboard"):
+
             show_dashboard(
                 T,
                 df,
@@ -304,6 +359,7 @@ else:
         # TRANSACTION HISTORY
         # -----------------------------
         with section_card("history"):
+
             show_transaction_history(
                 T,
                 df,
