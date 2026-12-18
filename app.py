@@ -104,15 +104,29 @@ except Exception as error:
 # LANGUAGE SELECTOR
 # -----------------------------
 language = st.selectbox(
-    "🌐 Language / اللغة",
-    ["English", "Arabic"],
-    format_func=lambda x: "English" if x == "English" else "العربية",
+    "🌐 Language / اللغة / زبان",
+    ["English", "Arabic", "Urdu", "Hindi", "Filipino"],
+    format_func=lambda x: {
+        "English": "English",
+        "Arabic": "العربية",
+        "Urdu": "اردو",
+        "Hindi": "हिन्दी",
+        "Filipino": "Filipino"
+    }[x],
     key="app_language"
 )
 
 T = TEXT[language]
 
+CATEGORY_AR = CATEGORY_TRANSLATIONS[language]
 
+DISPLAY_CATEGORIES = get_display_categories(
+    CATEGORIES,
+    language,
+    CATEGORY_AR
+)
+
+inject_theme(language)
 # -----------------------------
 # CATEGORY DISPLAY HELPERS
 # -----------------------------
